@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tinh Vân Hán Ngữ - Học Tiếng Trung HSK 1-3 (Chuẩn 3.0)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro & Noto Sans SC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tone.js cho hiệu ứng âm thanh tổng hợp -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                        hanzi: ['"Noto Sans SC"', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 7s ease-in-out infinite',
+                        'twinkle': 'twinkle 3s ease-in-out infinite',
+                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        twinkle: {
+                            '0%, 100%': { opacity: 0.35, transform: 'scale(0.9)' },
+                            '50%': { opacity: 1, transform: 'scale(1.15)' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(6px, 0, 0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Nền vũ trụ chạng vạng tươi sáng (Pastel Cosmic) */
+        body {
+            background: linear-gradient(135deg, #dbeafe 0%, #ede9fe 38%, #fae8ff 72%, #ffedd5 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Kính mờ vũ trụ */
+        .cosmic-card {
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 28px -6px rgba(79, 70, 229, 0.12);
+        }
+
+        /* Ẩn Pinyin toàn cục khi bật chế độ luyện mặt chữ */
+        body.hide-pinyin .pinyin-text {
+            opacity: 0 !important;
+            filter: blur(5px);
+            user-select: none;
+            pointer-events: none;
+        }
+        .pinyin-text {
+            transition: all 0.2s ease;
+        }
+
+        /* =========================================================
+           NAVBAR SIÊU GỌN & TỰ ĐỘNG THU GỌN KHI DI CHUỘT (AUTO-HIDE)
+           ========================================================= */
+        #topHoverZone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 22px;
+            z-index: 45;
+        }
+
+        #mainNavbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+        }
+
+        /* Khi ở chế độ tự thu gọn (auto-hide) */
+        body.nav-autohide #mainNavbar {
+            transform: translateY(calc(-100% + 6px));
+            opacity: 0.92;
+        }
+
+        /* Khi di chuột vào vùng mép trên hoặc vào chính navbar thì trượt mở mượt mà */
+        body.nav-autohide #topHoverZone:hover + #mainNavbar,
+        body.nav-autohide #mainNavbar:hover,
+        body.nav-autohide #mainNavbar:focus-within {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Thanh chỉ báo phát sáng mỏng ở mép trên khi navbar đang thu gọn */
+        #navPullIndicator {
+            display: none;
+        }
+        body.nav-autohide #navPullIndicator {
+            display: flex;
+        }
+
+        /* =========================================================
+           CHẾ ĐỘ CHƠI GAME TOÀN MÀN HÌNH (THEATER / FULLSCREEN MODE)
+           ========================================================= */
+        body.game-theater-mode {
+            overflow: hidden !important;
+        }
+        body.game-theater-mode #gameTheaterContainer {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-height: 100vh !important;
+            z-index: 60 !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: #1e1b4b;
+        }
+        body.game-theater-mode #gameCanvasWrapper {
+            height: 100vh !important;
+            max-height: 100vh !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+        }
+        body.game-theater-mode #gameCanvas {
+            border-radius: 0 !important;
+        }
+        /* Thanh HUD nổi trong suốt ở góc trên khi phóng to toàn màn hình */
+        body.game-theater-mode #gameTopBar {
+            position: fixed;
+            top: 10px;
+            left: 12px;
+            right: 12px;
+            z-index: 65;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 6px 14px;
+        }
+        body.game-theater-mode #gameTopBar select {
+            color: #f8fafc;
+        }
+        body.game-theater-mode #gameTopBar select option {
+            color: #0f172a;
+            background: #ffffff;
+        }
+        /* Thanh nhập liệu nổi gọn ở sát đáy màn hình khi phóng to */
+        body.game-theater-mode #gameBottomInputBar {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(760px, calc(100vw - 24px));
+            z-index: 65;
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 8px 12px;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 1rem;
+        }
+
+        /* Thanh cuộn tinh gọn */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.3); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #818cf8, #c084fc); border-radius: 99px; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-violet-200 selection:text-violet-900">
+
+    <!-- Họa tiết nền vũ trụ pastel nhẹ nhàng -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <div class="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-gradient-to-br from-pink-300/35 via-purple-300/25 to-indigo-300/20 blur-2xl animate-float"></div>
+        <div class="absolute top-1/4 right-1/5 text-amber-400 text-lg animate-twinkle">✦</div>
+        <div class="absolute bottom-1/3 left-1/4 text-sky-400 text-xl animate-twinkle" style="animation-delay: 1.2s;">✦</div>
+        <div class="absolute top-2/3 right-1/4 text-pink-400 text-base animate-twinkle" style="animation-delay: 2s;">★</div>
+    </div>
+
+    <!-- Vùng cảm biến di chuột mép trên để mở Navbar khi đang thu gọn -->
+    <div id="topHoverZone"></div>
+
+    <!-- THANH NAVBAR SIÊU GỌN (COMPACT & AUTO-HIDE HOVER) -->
+    <header id="mainNavbar" class="px-2 sm:px-4 pt-1.5">
+        <div class="max-w-7xl mx-auto cosmic-card rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+            <!-- Logo siêu gọn -->
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-600 via-purple-500 to-amber-400 flex items-center justify-center text-white shadow-sm">
+                    <i class="fa-solid fa-meteor text-sm"></i>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="font-extrabold text-sm sm:text-base bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-600 bg-clip-text text-transparent">
+                        Tinh Vân Hán Ngữ
+                    </span>
+                    <span class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-300 rounded-md">
+                        HSK 3.0
+                    </span>
+                </div>
+            </div>
+
+            <!-- Điều hướng Tab gọn nhẹ -->
+            <nav class="flex items-center gap-1 bg-slate-100/80 p-1 rounded-lg border border-indigo-100/80 order-3 md:order-2 w-full md:w-auto justify-center">
+                <button onclick="switchTab('game')" id="tab-btn-game"
+                    class="tab-btn flex-1 md:flex-initial px-2.5 py-1 rounded-md text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm">
+                    <span>🎮</span> <span>Game Vũ Trụ</span>
+                </button>
+                <button onclick="switchTab('vocab')" id="tab-btn-vocab"
+                    class="tab-btn flex-1 md:flex-initial px-2.5 py-1 rounded-md text-xs sm:text-sm font-semibold text-slate-600 hover:text-indigo-700 hover:bg-white transition-all flex items-center justify-center gap-1.5">
+                    <span>📚</span> <span>Từ Vựng (<span id="navVocabTotal">630</span>)</span>
+                </button>
+                <button onclick="switchTab('grammar')" id="tab-btn-grammar"
+                    class="tab-btn flex-1 md:flex-initial px-2.5 py-1 rounded-md text-xs sm:text-sm font-semibold text-slate-600 hover:text-indigo-700 hover:bg-white transition-all flex items-center justify-center gap-1.5">
+                    <span>🧩</span> <span>Ngữ Pháp (32)</span>
+                </button>
+                <button onclick="switchTab('import')" id="tab-btn-import"
+                    class="tab-btn flex-1 md:flex-initial px-2.5 py-1 rounded-md text-xs sm:text-sm font-semibold text-slate-600 hover:text-indigo-700 hover:bg-white transition-all flex items-center justify-center gap-1.5">
+                    <span>🛰️</span> <span>Nhập Từ</span>
+                </button>
+            </nav>
+
+            <!-- Cụm nút chức năng nhanh: Bật/Tắt Pinyin, Âm thanh, Ghim/Thu gọn Navbar -->
+            <div class="flex items-center gap-1.5 order-2 md:order-3">
+                <button onclick="togglePinyin()" id="pinyinToggleBtn" title="Bật/Tắt Pinyin toàn trang & trong Game"
+                    class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-white font-bold text-xs shadow-sm transition-all flex items-center gap-1.5">
+                    <i id="pinyinEyeIcon" class="fa-solid fa-eye"></i>
+                    <span>Pinyin: <strong id="pinyinStatusText">BẬT</strong></span>
+                </button>
+
+                <button onclick="toggleSound()" id="soundToggleBtn" title="Bật/Tắt âm thanh"
+                    class="w-7 h-7 rounded-lg bg-white hover:bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center text-xs transition-all">
+                    <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+                </button>
+
+                <button onclick="toggleNavAutoHide()" id="navPinBtn" title="Chuyển chế độ Tự thu gọn Navbar khi rời chuột"
+                    class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-semibold text-xs flex items-center gap-1 transition-all">
+                    <i id="navPinIcon" class="fa-solid fa-thumbtack"></i>
+                    <span id="navPinText" class="hidden sm:inline">Ghim</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dải chỉ báo phát sáng mỏng dưới đáy navbar khi ở chế độ tự thu gọn -->
+        <div id="navPullIndicator" class="justify-center mt-0.5 pointer-events-none">
+            <div class="px-4 py-0.5 rounded-b-lg bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white text-[10px] font-bold shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-chevron-down text-[9px]"></i>
+                <span>Di chuột lên đây để mở Menu</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- KHU VỰC NỘI DUNG CHÍNH (Đệm trên gọn gàng để không bị che) -->
+    <main id="mainContentArea" class="relative z-10 max-w-7xl mx-auto px-2 sm:px-5 pt-14 pb-6 transition-all">
+
+        <!-- =====================================================================
+             TAB 1: TRÒ CHƠI "MƯA SAO BĂNG HÁN TỰ" (CÓ PHÓNG TO TOÀN MÀN HÌNH)
+             ===================================================================== -->
+        <section id="section-game" class="space-y-2.5">
+            <div id="gameTheaterContainer" class="space-y-2.5 transition-all">
+
+                <!-- Thanh thông số & điều khiển gọn nhẹ -->
+                <div id="gameTopBar" class="cosmic-card rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 transition-all">
+                    <!-- Bộ chọn Cấp độ & Chế độ -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1 bg-indigo-500/15 px-2.5 py-1 rounded-lg border border-indigo-300/40">
+                            <span class="text-[11px] font-bold uppercase opacity-80">Cấp:</span>
+                            <select id="gameLevelSelect" onchange="resetGameIfRunning()"
+                                class="bg-transparent text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
+                                <option value="ALL">Tổng hợp (HSK 1–3)</option>
+                                <option value="1" selected>HSK 1</option>
+                                <option value="2">HSK 2</option>
+                                <option value="3">HSK 3</option>
+                                <option value="CUSTOM">Từ vựng tự nhập</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center gap-1 bg-purple-500/15 px-2.5 py-1 rounded-lg border border-purple-300/40">
+                            <span class="text-[11px] font-bold uppercase opacity-80">Gõ:</span>
+                            <select id="gameModeSelect" onchange="updateInputPlaceholder()"
+                                class="bg-transparent text-xs sm:text-sm font-bold focus:outline-none cursor-pointer">
+                                <option value="both">Pinyin hoặc Hán tự</option>
+                                <option value="pinyin">Chỉ Pinyin (VD: nihao)</option>
+                                <option value="hanzi">Chỉ Chữ Hán (VD: 你好)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Chỉ số Sinh mạng, Điểm, Combo, Sóng & Nút Phóng To Toàn Màn Hình -->
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <!-- 3 Trái tim năng lượng -->
+                        <div class="flex items-center gap-1 bg-rose-500/15 px-2.5 py-1 rounded-lg border border-rose-300/40">
+                            <span id="heart-1" class="text-sm sm:text-base transition-transform duration-300">❤️</span>
+                            <span id="heart-2" class="text-sm sm:text-base transition-transform duration-300">❤️</span>
+                            <span id="heart-3" class="text-sm sm:text-base transition-transform duration-300">❤️</span>
+                        </div>
+
+                        <div class="bg-amber-500/15 px-2.5 py-1 rounded-lg border border-amber-300/40 text-xs sm:text-sm font-bold">
+                            ⭐ <span id="gameScore" class="text-amber-500 font-extrabold">0</span>
+                        </div>
+
+                        <div class="bg-sky-500/15 px-2.5 py-1 rounded-lg border border-sky-300/40 text-xs sm:text-sm font-bold">
+                            ⚡ <span id="gameCombo" class="text-sky-400 font-extrabold">x0</span>
+                        </div>
+
+                        <div class="bg-violet-500/15 px-2.5 py-1 rounded-lg border border-violet-300/40 text-xs sm:text-sm font-bold">
+                            🌊 Sóng <span id="gameWave" class="text-violet-400 font-extrabold">1</span>
+                        </div>
+
+                        <!-- NÚT PHÓNG TO TOÀN MÀN HÌNH (FULLSCREEN / THEATER MODE) -->
+                        <button onclick="toggleGameFullscreen()" id="fullscreenBtn"
+                            class="px-3 py-1 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xs sm:text-sm shadow flex items-center gap-1.5 transition-all active:scale-95">
+                            <i id="fullscreenIcon" class="fa-solid fa-expand"></i>
+                            <span id="fullscreenText">Phóng to hết cỡ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KHUNG BẦU TRỜI VŨ TRỤ (CANVAS GAME LỚN & RÕ NÉT) -->
+                <div id="gameCanvasWrapper" class="relative w-full h-[68vh] min-h-[440px] cosmic-card rounded-2xl p-1.5 overflow-hidden shadow-xl transition-all">
+                    <canvas id="gameCanvas"></canvas>
+
+                    <!-- Màn hình Bắt đầu / Tổng kết Game Overlay -->
+                    <div id="gameOverlay" class="absolute inset-1.5 rounded-xl bg-indigo-950/60 backdrop-blur-md flex flex-col items-center justify-center p-5 text-center text-white z-20">
+                        <!-- Màn hình Bắt đầu -->
+                        <div id="startScreenContent" class="max-w-lg space-y-3.5">
+                            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-tr from-amber-400 via-pink-500 to-indigo-500 shadow-lg animate-bounce">
+                                <i class="fa-solid fa-rocket text-2xl text-white"></i>
+                            </div>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                                Mưa Sao Băng Hán Tự
+                            </h2>
+                            <p class="text-xs sm:text-sm text-indigo-100 leading-relaxed">
+                                Thiên thạch mang từ vựng <strong class="text-amber-300">HSK 3.0</strong> rơi từ đỉnh bầu trời vũ trụ! Gõ chuẩn <strong class="text-sky-300">Pinyin không dấu</strong> (VD: <code class="bg-white/20 px-1.5 py-0.5 rounded">nihao</code>) hoặc <strong class="text-pink-300">Chữ Hán</strong> để bắn hạ trước khi chạm đất.
+                            </p>
+                            <div class="flex flex-wrap justify-center gap-2 text-xs text-indigo-100 bg-white/10 p-2.5 rounded-xl border border-white/15">
+                                <span>❤️ 3 Tim năng lượng</span>
+                                <span>•</span>
+                                <span>🖥️ Bấm <strong>Phóng to hết cỡ</strong> để có tầm nhìn rộng nhất!</span>
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-3 pt-1">
+                                <button onclick="startGame()"
+                                    class="px-7 py-3 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 hover:from-amber-500 hover:to-pink-600 text-white font-extrabold text-sm sm:text-base shadow-lg transform hover:scale-105 active:scale-95 transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-play"></i>
+                                    <span>Bắt Đầu Chơi</span>
+                                </button>
+                                <button onclick="startGameFullscreen()"
+                                    class="px-5 py-3 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-sm sm:text-base border border-white/30 transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-expand"></i>
+                                    <span>Chơi Toàn Màn Hình</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Màn hình Game Over -->
+                        <div id="gameOverContent" class="hidden max-w-2xl w-full space-y-3.5 max-h-full overflow-y-auto px-2 py-2">
+                            <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-rose-500 text-white shadow-lg">
+                                <i class="fa-solid fa-heart-crack text-2xl"></i>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Hành Tinh Đã Hết Năng Lượng!</h2>
+
+                            <div class="grid grid-cols-3 gap-2.5 max-w-md mx-auto">
+                                <div class="bg-white/15 p-2.5 rounded-xl border border-white/20">
+                                    <div class="text-[11px] text-indigo-200">Tổng điểm</div>
+                                    <div id="finalScore" class="text-lg sm:text-xl font-extrabold text-amber-300">0</div>
+                                </div>
+                                <div class="bg-white/15 p-2.5 rounded-xl border border-white/20">
+                                    <div class="text-[11px] text-indigo-200">Từ đã bắn hạ</div>
+                                    <div id="finalDestroyed" class="text-lg sm:text-xl font-extrabold text-emerald-300">0</div>
+                                </div>
+                                <div class="bg-white/15 p-2.5 rounded-xl border border-white/20">
+                                    <div class="text-[11px] text-indigo-200">Combo tối đa</div>
+                                    <div id="finalMaxCombo" class="text-lg sm:text-xl font-extrabold text-sky-300">0</div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white/95 text-slate-800 rounded-xl p-3.5 text-left shadow-lg">
+                                <h3 class="text-xs sm:text-sm font-bold text-rose-600 flex items-center gap-2 mb-2">
+                                    <i class="fa-solid fa-book-open-reader"></i>
+                                    <span>Các từ đã rơi chạm đất (Bấm để nghe phát âm & ôn lại):</span>
+                                </h3>
+                                <div id="missedWordsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto pr-1"></div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                                <button onclick="startGame()"
+                                    class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-extrabold text-sm shadow-lg transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-rotate-right"></i>
+                                    <span>Chơi Lại Ngay</span>
+                                </button>
+                                <button onclick="exitFullscreenIfActive(); switchTab('vocab')"
+                                    class="px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-sm border border-white/30 transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-graduation-cap"></i>
+                                    <span>Ôn Tập Từ Vựng</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thanh nhập liệu bắn pháo Laser ở đáy -->
+                <div id="gameBottomInputBar" class="cosmic-card rounded-xl p-2.5 flex items-center gap-2 transition-all">
+                    <div class="relative flex-1">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-indigo-500">
+                            <i class="fa-solid fa-crosshairs"></i>
+                        </div>
+                        <input type="text" id="gameInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                            placeholder="Gõ Pinyin không dấu (VD: nihao) hoặc Chữ Hán (VD: 你好) để bắn..."
+                            class="w-full pl-10 pr-20 py-2.5 rounded-lg bg-white border-2 border-indigo-200 focus:border-violet-500 focus:ring-2 focus:ring-violet-300 text-sm sm:text-base font-bold text-slate-900 placeholder:text-slate-400 placeholder:font-normal outline-none">
+                        <button onclick="fireLaserManual()"
+                            class="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-md bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs shadow active:scale-95">
+                            Bắn 🚀
+                        </button>
+                    </div>
+
+                    <button onclick="togglePauseGame()" id="pauseGameBtn" disabled
+                        class="px-3 py-2.5 rounded-lg bg-amber-100 hover:bg-amber-200 disabled:opacity-40 text-amber-800 font-bold text-xs sm:text-sm flex items-center gap-1.5 shrink-0">
+                        <i id="pauseIcon" class="fa-solid fa-pause"></i>
+                        <span id="pauseText" class="hidden sm:inline">Tạm dừng</span>
+                    </button>
+
+                    <button onclick="startGame()"
+                        class="px-3 py-2.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs sm:text-sm flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span class="hidden sm:inline">Chơi mới</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             TAB 2: KHO TỪ VỰNG ĐỒ SỘ HSK 1 - HSK 3 (CHUẨN 3.0) + PHÂN TRANG
+             ===================================================================== -->
+        <section id="section-vocab" class="hidden space-y-4">
+            <!-- Header & Bộ lọc -->
+            <div class="cosmic-card rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                            <span>📚 Kho Từ Vựng Chuẩn HSK 1 – HSK 3 (Bản 3.0)</span>
+                            <span id="vocabCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-700">0 từ</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Tổ chức theo chuẩn từ loại & ngữ cảnh HSK 3.0. Bấm <i class="fa-solid fa-volume-high text-indigo-600"></i> để nghe phát âm bản xứ.
+                        </p>
+                    </div>
+
+                    <!-- Bộ lọc cấp độ HSK -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button onclick="filterVocab('ALL')" data-level="ALL"
+                            class="vocab-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm">
+                            Tất cả
+                        </button>
+                        <button onclick="filterVocab(1)" data-level="1"
+                            class="vocab-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-emerald-50">
+                            HSK 1
+                        </button>
+                        <button onclick="filterVocab(2)" data-level="2"
+                            class="vocab-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-sky-50">
+                            HSK 2
+                        </button>
+                        <button onclick="filterVocab(3)" data-level="3"
+                            class="vocab-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-purple-50">
+                            HSK 3
+                        </button>
+                        <button onclick="filterVocab('CUSTOM')" data-level="CUSTOM"
+                            class="vocab-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-amber-50">
+                            Từ tự nhập
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Thanh tìm kiếm & Lọc từ loại -->
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="vocabSearchInput" oninput="resetVocabPageAndRender()"
+                            placeholder="Tìm kiếm theo Chữ Hán, Pinyin hoặc Nghĩa tiếng Việt..."
+                            class="w-full pl-9 pr-4 py-2 rounded-xl bg-white border border-indigo-100 focus:border-indigo-400 text-xs sm:text-sm outline-none">
+                    </div>
+
+                    <select id="vocabPosFilter" onchange="resetVocabPageAndRender()"
+                        class="px-3 py-2 rounded-xl bg-white border border-indigo-100 text-xs sm:text-sm font-semibold text-slate-700 outline-none">
+                        <option value="ALL">Tất cả từ loại</option>
+                        <option value="Danh từ">Danh từ (名词)</option>
+                        <option value="Động từ">Động từ (动词)</option>
+                        <option value="Tính từ">Tính từ (形容词)</option>
+                        <option value="Phó từ">Phó từ (副词)</option>
+                        <option value="Đại từ">Đại từ (代词)</option>
+                        <option value="Lượng từ">Số từ & Lượng từ (数量词)</option>
+                        <option value="Giới/Liên từ">Giới từ & Liên từ (介/连词)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Lưới thẻ từ vựng -->
+            <div id="vocabGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+            <!-- Điều hướng Phân trang mượt mà -->
+            <div id="vocabPagination" class="cosmic-card rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                <span id="pageInfoText" class="text-xs font-semibold text-slate-600">Trang 1 / 1</span>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="changeVocabPage(-1)" id="prevPageBtn"
+                        class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 disabled:opacity-40 border border-indigo-100 text-xs font-bold text-indigo-700">
+                        <i class="fa-solid fa-chevron-left mr-1"></i> Trước
+                    </button>
+                    <button onclick="changeVocabPage(1)" id="nextPageBtn"
+                        class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 disabled:opacity-40 border border-indigo-100 text-xs font-bold text-indigo-700">
+                        Sau <i class="fa-solid fa-chevron-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             TAB 3: CẤU TRÚC CÂU & NGỮ PHÁP CHUẨN HSK 1 - 3 (32 CHỦ ĐIỂM)
+             ===================================================================== -->
+        <section id="section-grammar" class="hidden space-y-4">
+            <div class="cosmic-card rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-800">🧩 32 Cấu Trúc Ngữ Pháp Trọng Tâm HSK 1 – 3 (Bản 3.0)</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Phân tích cấu trúc cú pháp chuẩn xác kèm câu ví dụ giao tiếp thực tế và âm thanh chuẩn.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button onclick="filterGrammar('ALL')" data-glevel="ALL"
+                        class="grammar-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white shadow-sm">Tất cả (32)</button>
+                    <button onclick="filterGrammar(1)" data-glevel="1"
+                        class="grammar-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200">HSK 1</button>
+                    <button onclick="filterGrammar(2)" data-glevel="2"
+                        class="grammar-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200">HSK 2</button>
+                    <button onclick="filterGrammar(3)" data-glevel="3"
+                        class="grammar-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200">HSK 3</button>
+                </div>
+            </div>
+
+            <div id="grammarList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- =====================================================================
+             TAB 4: TRẠM NHẬP DỮ LIỆU TÙY CHỈNH (CUSTOM CORPUS IMPORTER)
+             ===================================================================== -->
+        <section id="section-import" class="hidden space-y-4">
+            <div class="cosmic-card rounded-2xl p-5 space-y-4 max-w-4xl mx-auto">
+                <div>
+                    <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                        <i class="fa-solid fa-satellite mr-1"></i> Mở rộng ngân hà từ vựng không giới hạn
+                    </span>
+                    <h2 class="text-xl font-extrabold text-slate-800 mt-2">Trạm Nạp Từ Vựng Tùy Chỉnh</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        Dán danh sách từ vựng của riêng bạn (mỗi dòng một từ theo định dạng: <code class="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-bold">Chữ Hán | Pinyin | Nghĩa tiếng Việt</code>). Dữ liệu sẽ được lưu vĩnh viễn vào trình duyệt và xuất hiện ngay trong Game Mưa Sao Băng!
+                    </p>
+                </div>
+
+                <textarea id="customVocabTextarea" rows="7"
+                    placeholder="Ví dụ:&#10;银河 | yínhé | Dải Ngân Hà&#10;星球 | xīngqiú | Hành tinh&#10;探索 | tànsuǒ | Khám phá&#10;坚持 | jiānchí | Kiên trì"
+                    class="w-full p-3.5 rounded-xl bg-white border-2 border-indigo-100 focus:border-indigo-500 font-hanzi text-sm outline-none"></textarea>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <button onclick="importCustomVocabulary()"
+                            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold text-sm shadow flex items-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>Nạp Vào Kho & Game</span>
+                        </button>
+                        <button onclick="clearCustomVocabulary()"
+                            class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs sm:text-sm border border-rose-200">
+                            Xóa từ tự nhập
+                        </button>
+                    </div>
+                    <span id="customCountInfo" class="text-xs font-bold text-indigo-600">Đang có: 0 từ tự nhập</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Thông Báo Nổi -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /* =========================================================================
+           1. HỆ THỐNG DỮ LIỆU NGÔN NGỮ HỌC HSK 1 - HSK 3 (CHUẨN 3.0 - 630+ TỪ)
+           Được cấu trúc dưới dạng từ điển nén theo nhóm ngôn ngữ học để đảm bảo
+           tốc độ tải tức thì, chính xác ngữ nghĩa và có câu ví dụ cho mọi từ.
+           ========================================================================= */
+        const RAW_CORPUS_DATA = {
+            1: [
+                // Đại từ & Nghi vấn (HSK 1)
+                ["我|wǒ|Đại từ|Tôi / Tớ", "你|nǐ|Đại từ|Bạn / Cậu", "您|nín|Đại từ|Ngài / Ông / Bà (kính trọng)", "他|tā|Đại từ|Anh ấy / Ông ấy", "她|tā|Đại từ|Cô ấy / Bà ấy", "我们|wǒmen|Đại từ|Chúng tôi / Chúng ta", "你们|nǐmen|Đại từ|Các bạn", "他们|tāmen|Đại từ|Họ / Các anh ấy", "这|zhè|Đại từ|Đây / Này", "这儿|zhèr|Đại từ|Ở đây", "那|nà|Đại từ|Kia / Đó", "那儿|nàr|Đại từ|Ở kia", "哪|nǎ|Đại từ|Nào", "哪儿|nǎr|Đại từ|Ở đâu", "谁|shéi|Đại từ|Ai", "什么|shénme|Đại từ|Cái gì", "多少|duōshao|Đại từ|Bao nhiêu", "几|jǐ|Đại từ|Mấy / Vài", "怎么|zěnme|Đại từ|Như thế nào / Làm sao", "怎么样|zěnmeyàng|Đại từ|Thế nào / Ra sao"],
+                // Số từ & Lượng từ (HSK 1)
+                ["零|líng|Lượng từ|Số không (0)", "一|yī|Lượng từ|Một (1)", "二|èr|Lượng từ|Hai (2)", "两|liǎng|Lượng từ|Hai (dùng trước lượng từ)", "三|sān|Lượng từ|Ba (3)", "四|sì|Lượng từ|Bốn (4)", "五|wǔ|Lượng từ|Năm (5)", "六|liù|Lượng từ|Sáu (6)", "七|qī|Lượng từ|Bảy (7)", "八|bā|Lượng từ|Tám (8)", "九|jiǔ|Lượng từ|Chín (9)", "十|shí|Lượng từ|Mười (10)", "百|bǎi|Lượng từ|Trăm", "个|gè|Lượng từ|Cái / Chiếc / Người", "岁|suì|Lượng từ|Tuổi", "本|běn|Lượng từ|Quyển / Cuốn (sách)", "些|xiē|Lượng từ|Một vài / Một ít", "块|kuài|Lượng từ|Đồng (tiền tệ) / Miếng", "家|jiā|Danh từ|Nhà / Gia đình", "口|kǒu|Lượng từ|Nhân khẩu / Ngụm"],
+                // Thời gian & Phương vị (HSK 1)
+                ["今天|jīntiān|Danh từ|Hôm nay", "明天|míngtiān|Danh từ|Ngày mai", "昨天|zuótiān|Danh từ|Hôm qua", "上午|shàngwǔ|Danh từ|Buổi sáng", "中午|zhōngwǔ|Danh từ|Buổi trưa", "下午|xiàwǔ|Danh từ|Buổi chiều", "晚上|wǎnshang|Danh từ|Buổi tối", "现在|xiànzài|Danh từ|Bây giờ / Hiện tại", "时候|shíhou|Danh từ|Khi / Lúc", "年|nián|Danh từ|Năm", "月|yuè|Danh từ|Tháng", "日|rì|Danh từ|Ngày", "星期|xīngqī|Danh từ|Tuần / Thứ", "点|diǎn|Danh từ|Giờ", "分钟|fēnzhōng|Danh từ|Phút", "上|shàng|Danh từ|Trên / Lên", "下|xià|Danh từ|Dưới / Xuống", "前面|qiánmiàn|Danh từ|Phía trước", "后面|hòumiàn|Danh từ|Phía sau", "里面|lǐmiàn|Danh từ|Bên trong"],
+                // Con người & Nghề nghiệp (HSK 1)
+                ["人|rén|Danh từ|Người", "名字|míngzi|Danh từ|Tên", "爸爸|bàba|Danh từ|Bố / Ba", "妈妈|māma|Danh từ|Mẹ / Má", "儿子|érzi|Danh từ|Con trai", "女儿|nǚ'ér|Danh từ|Con gái", "朋友|péngyou|Danh từ|Bạn bè", "同学|tóngxué|Danh từ|Bạn học", "老师|lǎoshī|Danh từ|Giáo viên", "学生|xuésheng|Danh từ|Học sinh / Sinh viên", "医生|yīshēng|Danh từ|Bác sĩ", "先生|xiānsheng|Danh từ|Ông / Ngài / Chồng", "小姐|xiǎojiě|Danh từ|Cô / Tiểu thư", "中国|Zhōngguó|Danh từ|Trung Quốc", "北京|Běijīng|Danh từ|Bắc Kinh", "越南|Yuènán|Danh từ|Việt Nam", "汉语|Hànyǔ|Danh từ|Tiếng Hán", "中文|Zhōngwén|Danh từ|Tiếng Trung", "字|zì|Danh từ|Chữ viết", "书|shū|Danh từ|Sách"],
+                // Đồ vật, Ẩm thực & Địa điểm (HSK 1)
+                ["桌子|zhuōzi|Danh từ|Cái bàn", "椅子|yǐzi|Danh từ|Cái ghế", "电脑|diànnǎo|Danh từ|Máy tính", "电视|diànshì|Danh từ|Ti vi", "电影|diànyǐng|Danh từ|Phim điện ảnh", "手机|shǒujī|Danh từ|Điện thoại di động", "电话|diànhuà|Danh từ|Điện thoại", "飞机|fēijī|Danh từ|Máy bay", "出租车|chūzūchē|Danh từ|Xe taxi", "水|shuǐ|Danh từ|Nước", "茶|chá|Danh từ|Trà", "米饭|mǐfàn|Danh từ|Cơm", "菜|cài|Danh từ|Món ăn / Rau", "水果|shuǐguǒ|Danh từ|Trái cây / Hoa quả", "苹果|píngguǒ|Danh từ|Quả táo", "杯子|bēizi|Danh từ|Cái cốc / Ly", "钱|qián|Danh từ|Tiền", "衣服|yīfu|Danh từ|Quần áo", "学校|xuéxiào|Danh từ|Trường học", "医院|yīyuàn|Danh từ|Bệnh viện", "商店|shāngdiàn|Danh từ|Cửa hàng", "饭馆|fànguǎn|Danh từ|Quán ăn / Nhà hàng", "火车站|huǒchēzhàn|Danh từ|Ga tàu hỏa", "天气|tiānqì|Danh từ|Thời tiết", "猫|māo|Danh từ|Con mèo", "狗|gǒu|Danh từ|Con chó"],
+                // Động từ cốt lõi (HSK 1)
+                ["是|shì|Động từ|Là", "有|yǒu|Động từ|Có", "在|zài|Động từ|Ở / Tại / Đang", "看|kàn|Động từ|Nhìn / Xem / Đọc", "听|tīng|Động từ|Nghe", "说|shuō|Động từ|Nói", "读|dú|Động từ|Đọc thành tiếng", "写|xiě|Động từ|Viết", "看见|kànjiàn|Động từ|Nhìn thấy", "叫|jiào|Động từ|Gọi / Tên là", "来|lái|Động từ|Đến / Tới", "回|huí|Động từ|Về / Quay lại", "去|qù|Động từ|Đi", "吃|chī|Động từ|Ăn", "喝|hē|Động từ|Uống", "睡觉|shuìjiào|Động từ|Ngủ", "打电话|dǎ diànhuà|Động từ|Gọi điện thoại", "做|zuò|Động từ|Làm", "买|mǎi|Động từ|Mua", "开|kāi|Động từ|Mở / Lái (xe)", "坐|zuò|Động từ|Ngồi / Đi (phương tiện)", "住|zhù|Động từ|Sống / Cư trú", "学习|xuéxí|Động từ|Học tập", "工作|gōngzuò|Động từ|Làm việc / Công việc", "下雨|xià yǔ|Động từ|Trời mưa", "爱|ài|Động từ|Yêu / Thích", "喜欢|xǐhuan|Động từ|Thích", "想|xiǎng|Động từ|Muốn / Nhớ / Nghĩ", "认识|rènshi|Động từ|Quen biết", "会|huì|Động từ|Biết (kỹ năng) / Sẽ", "能|néng|Động từ|Có thể", "请|qǐng|Động từ|Mời / Xin hãy", "谢谢|xièxie|Động từ|Cảm ơn", "不客气|bú kèqi|Động từ|Đừng khách sáo", "再见|zàijiàn|Động từ|Tạm biệt", "对不起|duìbuqǐ|Động từ|Xin lỗi", "没关系|méi guānxi|Động từ|Không sao đâu"],
+                // Tính từ, Phó từ & Trợ từ (HSK 1)
+                ["好|hǎo|Tính từ|Tốt / Khỏe", "大|dà|Tính từ|To / Lớn", "小|xiǎo|Tính từ|Nhỏ / Bé", "多|duō|Tính từ|Nhiều", "少|shǎo|Tính từ|Ít", "冷|lěng|Tính từ|Lạnh", "热|rè|Tính từ|Nóng", "高兴|gāoxìng|Tính từ|Vui vẻ", "漂亮|piàoliang|Tính từ|Xinh đẹp", "不|bù|Phó từ|Không", "没|méi|Phó từ|Không / Chưa", "很|hěn|Phó từ|Rất", "太|tài|Phó từ|Quá / Lắm", "都|dōu|Phó từ|Đều", "和|hé|Giới/Liên từ|Và / Với", "的|de|Giới/Liên từ|Của (trợ từ)", "了|le|Giới/Liên từ|Rồi (trợ từ)", "吗|ma|Giới/Liên từ|Không? (trợ từ nghi vấn)", "呢|ne|Giới/Liên từ|Thì sao? (trợ từ)", "喂|wèi|Giới/Liên từ|A lô"]
+            ],
+            2: [
+                // Danh từ mở rộng HSK 2
+                ["时间|shíjiān|Danh từ|Thời gian", "小时|xiǎoshí|Danh từ|Tiếng đồng hồ", "早上|zǎoshang|Danh từ|Buổi sáng sớm", "去年|qùnián|Danh từ|Năm ngoái", "生日|shēngrì|Danh từ|Sinh nhật", "事情|shìqing|Danh từ|Sự việc / Công việc", "问题|wèntí|Danh từ|Câu hỏi / Vấn đề", "意思|yìsi|Danh từ|Ý nghĩa / Thú vị", "身体|shēntǐ|Danh từ|Cơ thể / Sức khỏe", "眼睛|yǎnjing|Danh từ|Đôi mắt", "鼻子|bízi|Danh từ|Cái mũi", "耳朵|ěrduo|Danh từ|Đôi tai", "脸|liǎn|Danh từ|Khuôn mặt", "头发|tóufa|Danh từ|Mái tóc", "手|shǒu|Danh từ|Bàn tay", "脚|jiǎo|Danh từ|Bàn chân", "丈夫|zhàngfu|Danh từ|Chồng", "妻子|qīzi|Danh từ|Vợ", "孩子|háizi|Danh từ|Trẻ con / Con cái", "哥哥|gēge|Danh từ|Anh trai", "姐姐|jiějie|Danh từ|Chị gái", "弟弟|dìdi|Danh từ|Em trai", "妹妹|mèimei|Danh từ|Em gái", "男人|nánrén|Danh từ|Đàn ông", "女人|nǚrén|Danh từ|Phụ nữ", "服务员|fúwùyuán|Danh từ|Nhân viên phục vụ", "公司|gōngsī|Danh từ|Công ty", "教室|jiàoshì|Danh từ|Phòng học", "机场|jīchǎng|Danh từ|Sân bay", "宾馆|bīnguǎn|Danh từ|Khách sạn", "路|lù|Danh từ|Con đường", "公共汽车|gōnggòng qìchē|Danh từ|Xe buýt", "自行车|zìxíngchē|Danh từ|Xe đạp", "船|chuán|Danh từ|Tàu thủy / Thuyền", "票|piào|Danh từ|Vé", "房间|fángjiān|Danh từ|Căn phòng", "门|mén|Danh từ|Cửa", "窗户|chuānghu|Danh từ|Cửa sổ", "报纸|bàozhǐ|Danh từ|Báo giấy", "手机|shǒujī|Danh từ|Điện thoại di động", "手表|shǒubiǎo|Danh từ|Đồng hồ đeo tay", "牛奶|niúnǎi|Danh từ|Sữa bò", "鸡蛋|jīdàn|Danh từ|Trứng gà", "西瓜|xīguā|Danh từ|Dưa hấu", "咖啡|kāfēi|Danh từ|Cà phê", "面条|miàntiáo|Danh từ|Mì sợi", "鱼|yú|Danh từ|Con cá", "羊肉|yángròu|Danh từ|Thịt cừu", "药|yào|Danh từ|Thuốc", "题|tí|Danh từ|Đề bài / Câu hỏi", "考试|kǎoshì|Danh từ|Kỳ thi / Thi cử", "颜色|yánsè|Danh từ|Màu sắc", "雪|xuě|Danh từ|Tuyết", "晴天|qíngtiān|Danh từ|Ngày nắng", "阴天|yīntiān|Danh từ|Ngày âm u"],
+                // Đại từ, Số từ & Lượng từ HSK 2
+                ["您|nín|Đại từ|Ngài", "它|tā|Đại từ|Nó (đồ vật/động vật)", "大家|dàjiā|Đại từ|Mọi người", "每|měi|Đại từ|Mỗi", "为什么|wèishénme|Đại từ|Tại sao", "千|qiān|Lượng từ|Nghìn (1.000)", "万|wàn|Lượng từ|Vạn (10.000)", "第一|dì-yī|Lượng từ|Thứ nhất", "次|cì|Lượng từ|Lần", "件|jiàn|Lượng từ|Chiếc / Bộ (quần áo, sự việc)", "张|zhāng|Lượng từ|Tờ / Tấm / Chiếc (bàn, vé)", "条|tiáo|Lượng từ|Con / Chiếc (cá, đường, quần)", "双|shuāng|Lượng từ|Đôi / Cặp", "公斤|gōngjīn|Lượng từ|Kilôgam (kg)", "元|yuán|Lượng từ|Đồng (Nhân dân tệ)", "左边|zuǒbian|Danh từ|Bên trái", "右边|yòubian|Danh từ|Bên phải", "旁边|pángbiān|Danh từ|Bên cạnh", "外面|wàimiàn|Danh từ|Bên ngoài", "中间|zhōngjiān|Danh từ|Ở giữa"],
+                // Động từ HSK 2
+                ["帮助|bāngzhù|Động từ|Giúp đỡ", "准备|zhǔnbèi|Động từ|Chuẩn bị", "介绍|jièshào|Động từ|Giới thiệu", "告诉|gàosu|Động từ|Nói cho biết / Bảo", "问|wèn|Động từ|Hỏi", "回答|huídá|Động từ|Trả lời", "说话|shuōhuà|Động từ|Nói chuyện", "唱歌|chànggē|Động từ|Hát", "跳舞|tiàowǔ|Động từ|Nhảy múa", "跑步|pǎobù|Động từ|Chạy bộ", "游泳|yóuyǒng|Động từ|Bơi lội", "踢足球|tī zúqiú|Động từ|Đá bóng", "打篮球|dǎ lánqiú|Động từ|Chơi bóng rổ", "运动|yùndòng|Động từ|Vận động / Tập thể thao", "旅游|lǚyóu|Động từ|Du lịch", "玩|wán|Động từ|Chơi", "休息|xiūxi|Động từ|Nghỉ ngơi", "起床|qǐchuáng|Động từ|Thức dậy", "上班|shàngbān|Động từ|Đi làm", "生病|shēngbìng|Động từ|Bị ốm", "出院|chūyuàn|Động từ|Xuất viện", "出发|chūfā|Động từ|Xuất phát", "到|dào|Động từ|Đến / Tới", "进|jìn|Động từ|Vào", "出|chū|Động từ|Ra", "过|guò|Động từ|Qua / Đón (lễ)", "走|zǒu|Động từ|Đi bộ / Rời đi", "跑|pǎo|Động từ|Chạy", "找|zhǎo|Động từ|Tìm", "懂|dǒng|Động từ|Hiểu", "知道|zhīdào|Động từ|Biết", "觉得|juéde|Động từ|Cảm thấy", "希望|xīwàng|Động từ|Hy vọng", "笑|xiào|Động từ|Cười", "哭|kū|Động từ|Khóc", "让|ràng|Động từ|Bảo / Nhường / Khiến", "给|gěi|Động từ|Cho / Tặng", "送|sòng|Động từ|Tặng / Tiễn / Giao", "接|jiē|Động từ|Đón / Nhận (điện thoại)", "穿|chuān|Động từ|Mặc / Đi (giày)", "洗|xǐ|Động từ|Rửa / Giặt", "卖|mài|Động từ|Bán", "花|huā|Động từ|Tiêu (tiền) / Tốn (thời gian)", "等|děng|Động từ|Đợi / Chờ", "开始|kāishǐ|Động từ|Bắt đầu", "完|wán|Động từ|Xong / Hết", "错|cuò|Động từ|Sai / Nhầm", "可以|kěyǐ|Động từ|Có thể / Được phép", "要|yào|Động từ|Muốn / Cần / Phải", "可能|kěnéng|Động từ|Có lẽ / Có khả năng"],
+                // Tính từ, Phó từ & Giới/Liên từ HSK 2
+                ["快|kuài|Tính từ|Nhanh", "慢|màn|Tính từ|Chậm", "远|yuǎn|Tính từ|Xa", "近|jìn|Tính từ|Gần", "高|gāo|Tính từ|Cao", "矮|ǎi|Tính từ|Thấp / Lùn", "长|cháng|Tính từ|Dài", "短|duǎn|Tính từ|Ngắn", "新|xīn|Tính từ|Mới", "旧|jiù|Tính từ|Cũ", "贵|guì|Tính từ|Đắt", "便宜|piányi|Tính từ|Rẻ", "忙|máng|Tính từ|Bận rộn", "累|lèi|Tính từ|Mệt mỏi", "快乐|kuàilè|Tính từ|Vui vẻ / Hạnh phúc", "好吃|hǎochī|Tính từ|Ngon miệng", "好玩|hǎowán|Tính từ|Vui / Thú vị", "白|bái|Tính từ|Trắng", "黑|hēi|Tính từ|Đen", "红|hóng|Tính từ|Đỏ", "非常|fēicháng|Phó từ|Vô cùng / Rất", "真|zhēn|Phó từ|Thật là", "最|zuì|Phó từ|Nhất", "更|gèng|Phó từ|Càng / Hơn", "还|hái|Phó từ|Vẫn / Còn", "就|jiù|Phó từ|Thì / Liền / Ngay", "已经|yǐjīng|Phó từ|Đã", "正在|zhèngzài|Phó từ|Đang", "一起|yīqǐ|Phó từ|Cùng nhau", "再|zài|Phó từ|Lại / Nữa", "也|yě|Phó từ|Cũng", "别|bié|Phó từ|Đừng", "比|bǐ|Giới/Liên từ|So với", "从|cóng|Giới/Liên từ|Từ", "往|wǎng|Giới/Liên từ|Hướng về / Về phía", "离|lí|Giới/Liên từ|Cách (khoảng cách)", "对|duì|Giới/Liên từ|Đối với / Đúng", "因为|yīnwèi|Giới/Liên từ|Bởi vì", "所以|suǒyǐ|Giới/Liên từ|Cho nên", "但是|dànshì|Giới/Liên từ|Nhưng mà", "吧|ba|Giới/Liên từ|Nhé / Đi / Chứ (trợ từ)", "着|zhe|Giới/Liên từ|Đang (trợ từ duy trì)", "过|guo|Giới/Liên từ|Từng / Qua (trợ từ)"]
+            ],
+            3: [
+                // Danh từ trừu tượng, Xã hội, Vũ trụ & Đời sống HSK 3 (Chuẩn 3.0)
+                ["宇宙|yǔzhòu|Danh từ|Vũ trụ", "世界|shìjiè|Danh từ|Thế giới", "地球|dìqiú|Danh từ|Trái Đất", "环境|huánjìng|Danh từ|Môi trường", "文化|wénhuà|Danh từ|Văn hóa", "历史|lìshǐ|Danh từ|Lịch sử", "科学|kēxué|Danh từ|Khoa học", "技术|jìshù|Danh từ|Kỹ thuật / Công nghệ", "网络|wǎngluò|Danh từ|Mạng Internet", "信息|xìnxī|Danh từ|Thông tin", "新闻|xīnwén|Danh từ|Tin tức / Thời sự", "社会|shèhuì|Danh từ|Xã hội", "经济|jīngjì|Danh từ|Kinh tế", "教育|jiàoyù|Danh từ|Giáo dục", "知识|zhīshi|Danh từ|Kiến thức", "水平|shuǐpíng|Danh từ|Trình độ / Mức độ", "能力|nénglì|Danh từ|Năng lực / Khả năng", "经验|jīngyàn|Danh từ|Kinh nghiệm", "习惯|xíguàn|Danh từ|Thói quen", "性格|xìnggé|Danh từ|Tính cách", "心情|xīnqíng|Danh từ|Tâm trạng", "感情|gǎnqíng|Danh từ|Tình cảm", "爱情|àiqíng|Danh từ|Tình yêu", "生活|shēnghuó|Danh từ|Cuộc sống / Sinh hoạt", "健康|jiànkāng|Danh từ|Sức khỏe", "安全|ānquán|Danh từ|An toàn", "机会|jīhuì|Danh từ|Cơ hội", "条件|tiáojiàn|Danh từ|Điều kiện", "办法|bànfǎ|Danh từ|Biện pháp / Cách làm", "方法|fāngfǎ|Danh từ|Phương pháp", "目的|mùdì|Danh từ|Mục đích", "结果|jiéguǒ|Danh từ|Kết quả", "原因|yuányīn|Danh từ|Nguyên nhân", "关系|guānxì|Danh từ|Quan hệ", "态度|tàidù|Danh từ|Thái độ", "印象|yìnxiàng|Danh từ|Ấn tượng", "作用|zuòyòng|Danh từ|Tác dụng", "特点|tèdiǎn|Danh từ|Đặc điểm", "区别|qūbié|Danh từ|Sự khác biệt", "变化|biànhuà|Danh từ|Sự thay đổi", "成绩|chéngjì|Danh từ|Thành tích / Điểm số", "作业|zuòyè|Danh từ|Bài tập về nhà", "字典|zìdiǎn|Danh từ|Từ điển", "图书馆|túshūguǎn|Danh từ|Thư viện", "办公室|bàngōngshì|Danh từ|Văn phòng", "会议|huìyì|Danh từ|Cuộc họp / Hội nghị", "经理|jīnglǐ|Danh từ|Giám đốc / Quản lý", "同事|tóngshì|Danh từ|Đồng nghiệp", "客人|kèrén|Danh từ|Khách", "邻居|línjū|Danh từ|Hàng xóm", "爷爷|yéye|Danh từ|Ông nội", "奶奶|nǎinai|Danh từ|Bà nội", "叔叔|shūshu|Danh từ|Chú", "阿姨|āyí|Danh từ|Cô / Dì", "城市|chéngshì|Danh từ|Thành phố", "农村|nóngcūn|Danh từ|Nông thôn", "公园|gōngyuán|Danh từ|Công viên", "超市|chāoshì|Danh từ|Siêu thị", "银行|yínháng|Danh từ|Ngân hàng", "地铁|dìtiě|Danh từ|Tàu điện ngầm", "护照|hùzhào|Danh từ|Hộ chiếu", "行李箱|xínglixiāng|Danh từ|Va li hành lý", "地图|dìtú|Danh từ|Bản đồ", "方向|fāngxiàng|Danh từ|Phương hướng", "季节|jìjié|Danh từ|Mùa", "春天|chūntiān|Danh từ|Mùa xuân", "夏天|xiàtiān|Danh từ|Mùa hè", "秋天|qiūtiān|Danh từ|Mùa thu", "冬天|dōngtiān|Danh từ|Mùa đông", "太阳|tàiyáng|Danh từ|Mặt trời", "月亮|yuèliang|Danh từ|Mặt trăng", "星星|xīngxing|Danh từ|Ngôi sao", "云|yún|Danh từ|Đám mây", "风|fēng|Danh từ|Gió", "空气|kōngqì|Danh từ|Không khí", "森林|sēnlín|Danh từ|Rừng rậm", "黄河|Huáng Hé|Danh từ|Sông Hoàng Hà", "声音|shēngyīn|Danh từ|Âm thanh / Giọng nói", "音乐|yīnyuè|Danh từ|Âm nhạc", "照片|zhàopiàn|Danh từ|Bức ảnh", "礼物|lǐwù|Danh từ|Món quà", "动物|dòngwù|Danh từ|Động vật", "植物|zhíwù|Danh từ|Thực vật", "熊猫|xióngmāo|Danh từ|Gấu trúc", "鸟|niǎo|Danh từ|Con chim", "马|mǎ|Danh từ|Con ngựa"],
+                // Động từ hành động & tâm lý HSK 3
+                ["决定|juédìng|Động từ|Quyết định", "选择|xuǎnzé|Động từ|Lựa chọn", "同意|tóngyì|Động từ|Đồng ý", "拒绝|jùjué|Động từ|Từ chối", "接受|jiēshòu|Động từ|Chấp nhận / Tiếp nhận", "相信|xiāngxìn|Động từ|Tin tưởng", "怀疑|huáiyí|Động từ|Nghi ngờ", "担心|dānxīn|Động từ|Lo lắng", "放心|fàngxīn|Động từ|Yên tâm", "害怕|hàipà|Động từ|Sợ hãi", "感动|gǎndòng|Động từ|Cảm động", "满意|mǎnyì|Động từ|Hài lòng", "后悔|hòuhuǐ|Động từ|Hối hận", "理解|lǐjiě|Động từ|Thấu hiểu", "了解|liǎojiě|Động từ|Tìm hiểu / Hiểu rõ", "发现|fāxiàn|Động từ|Phát hiện", "发明|fāmíng|Động từ|Phát minh", "发展|fāzhǎn|Động từ|Phát triển", "提高|tígāo|Động từ|Nâng cao", "增加|zēngjiā|Động từ|Tăng thêm", "减少|jiǎnshǎo|Động từ|Giảm bớt", "改变|gǎibiàn|Động từ|Thay đổi", "保护|bǎohù|Động từ|Bảo vệ", "支持|zhīchí|Động từ|Ủng hộ / Hỗ trợ", "鼓励|gǔlì|Động từ|Khích lệ / Động viên", "表扬|biǎoyáng|Động từ|Khen ngợi", "批评|pīpíng|Động từ|Phê bình", "原谅|yuánliàng|Động từ|Tha thứ", "道歉|dàoqiàn|Động từ|Xin lỗi", "感谢|gǎnxiè|Động từ|Cảm tạ", "祝贺|zhùhè|Động từ|Chúc mừng", "参加|cānjiā|Động từ|Tham gia", "举行|jǔxíng|Động từ|Tổ chức (sự kiện)", "完成|wánchéng|Động từ|Hoàn thành", "成功|chénggōng|Động từ|Thành công", "失败|shībài|Động từ|Thất bại", "坚持|jiānchí|Động từ|Kiên trì", "放弃|fàngqì|Động từ|Từ bỏ", "努力|nǔlì|Động từ|Nỗ lực", "练习|liànxí|Động từ|Luyện tập", "复习|fùxí|Động từ|Ôn tập", "预习|yùxí|Động từ|Chuẩn bị bài mới", "解决|jiějué|Động từ|Giải quyết", "讨论|tǎolùn|Động từ|Thảo luận", "商量|shāngliang|Động từ|Bàn bạc / Thương lượng", "解释|jiěshì|Động từ|Giải thích", "证明|zhèngmíng|Động từ|Chứng minh", "表示|biǎoshì|Động từ|Biểu thị / Bày tỏ", "表现|biǎoxiàn|Động từ|Thể hiện / Biểu hiện", "影响|yǐngxiǎng|Động từ|Ảnh hưởng", "引起|yǐnqǐ|Động từ|Gây ra / Dẫn đến", "发生|fāshēng|Động từ|Xảy ra", "出现|chūxiàn|Động từ|Xuất hiện", "消失|xiāoshī|Động từ|Biến mất", "存在|cúnzài|Động từ|Tồn tại", "离开|líkāi|Động từ|Rời khỏi", "经过|jīngguò|Động từ|Đi qua / Trải qua", "通过|tōngguò|Động từ|Thông qua / Vượt qua", "检查|jiǎnchá|Động từ|Kiểm tra", "照顾|zhàogù|Động từ|Chăm sóc", "培养|péiyǎng|Động từ|Bồi dưỡng / Nuôi dưỡng", "吸引|xīyǐn|Động từ|Thu hút", "适应|shìyìng|Động từ|Thích nghi", "适合|shìhé|Động từ|Phù hợp", "属于|shǔyú|Động từ|Thuộc về", "包括|bāokuò|Động từ|Bao gồm", "提供|tígōng|Động từ|Cung cấp", "节约|jiéyuē|Động từ|Tiết kiệm", "浪费|làngfèi|Động từ|Lãng phí", "收拾|shōushi|Động từ|Thu dọn", "打扫|dǎsǎo|Động từ|Quét dọn", "搬|bān|Động từ|Chuyển / Dọn (nhà)", "借|jiè|Động từ|Mượn / Cho mượn", "还|huán|Động từ|Trả lại", "换|huàn|Động từ|Đổi / Thay", "戴|dài|Động từ|Đeo / Đội (kính, mũ)", "脱|tuō|Động từ|Cởi (quần áo, giày)", "挂|guà|Động từ|Treo", "放|fàng|Động từ|Đặt / Để / Thả", "拿|ná|Động từ|Cầm / Lấy", "带|dài|Động từ|Mang theo / Dẫn theo", "抱|bào|Động từ|Ôm", "推|tuī|Động từ|Đẩy", "拉|lā|Động từ|Kéo", "举|jǔ|Động từ|Giơ lên / Nâng", "指|zhǐ|Động từ|Chỉ trỏ", "记得|jìde|Động từ|Nhớ", "忘记|wàngjì|Động từ|Quên", "以为|yǐwéi|Động từ|Cho rằng / Tưởng là", "认为|rènwéi|Động từ|Cho rằng / Nhận thấy", "需要|xūyào|Động từ|Cần", "应该|yīnggāi|Động từ|Nên / Phải", "必须|bìxū|Động từ|Bắt buộc / Phải", "愿意|yuànyì|Động từ|Sẵn lòng / Bằng lòng", "敢|gǎn|Động từ|Dám"],
+                // Tính từ, Phó từ, Lượng từ & Liên từ HSK 3
+                ["认真|rènzhēn|Tính từ|Nghiêm túc / Chăm chú", "仔细|zǐxì|Tính từ|Cẩn thận / Tỉ mỉ", "马虎|mǎhu|Tính từ|Qua loa / Cẩu thả", "聪明|cōngming|Tính từ|Thông minh", "勇敢|yǒnggǎn|Tính từ|Dũng cảm", "热情|rèqíng|Tính từ|Nhiệt tình", "友好|yǒuhǎo|Tính từ|Thân thiện / Hữu nghị", "礼貌|lǐmào|Tính từ|Lễ phép", "诚实|chéngshí|Tính từ|Trung thực", "骄傲|jiāo'ào|Tính từ|Tự hào / Kiêu ngạo", "害羞|hàixiū|Tính từ|Ngại ngùng / Xấu hổ", "紧张|jǐnzhāng|Tính từ|Căng thẳng / Hồi hộp", "轻松|qīngsōng|Tính từ|Nhẹ nhõm / Thoải mái", "愉快|yúkuài|Tính từ|Vui vẻ / Khoan khoái", "难过|nánguò|Tính từ|Buồn bã", "孤单|gūdān|Tính từ|Cô đơn", "无聊|wúliáo|Tính từ|Nhàm chán", "奇怪|qíguài|Tính từ|Kỳ lạ", "特别|tèbié|Tính từ|Đặc biệt", "普通|pǔtōng|Tính từ|Phổ thông / Bình thường", "重要|zhòngyào|Tính từ|Quan trọng", "主要|zhǔyào|Tính từ|Chủ yếu", "丰富|fēngfù|Tính từ|Phong phú", "精彩|jīngcǎi|Tính từ|Đặc sắc / Tuyệt vời", "优秀|yōuxiù|Tính từ|Ưu tú / Xuất sắc", "严格|yángé|Tính từ|Nghiêm khắc", "方便|fāngbiàn|Tính từ|Thuận tiện", "麻烦|máfan|Tính từ|Phiền phức", "简单|jiǎndān|Tính từ|Đơn giản", "复杂|fùzá|Tính từ|Phức tạp", "清楚|qīngchu|Tính từ|Rõ ràng", "明白|míngbai|Tính từ|Hiểu rõ / Minh bạch", "安静|ānjìng|Tính từ|Yên tĩnh", "热闹|rènao|Tính từ|Náo nhiệt", "干净|gānjìng|Tính từ|Sạch sẽ", "整洁|zhěngjié|Tính từ|Gọn gàng / Ngăn nắp", "新鲜|xīnxiān|Tính từ|Tươi mới", "甜|tián|Tính từ|Ngọt", "酸|suān|Tính từ|Chua", "苦|kǔ|Tính từ|Đắng / Khổ", "辣|là|Tính từ|Cay", "咸|xián|Tính từ|Mặn", "香|xiāng|Tính từ|Thơm", "饿|è|Tính từ|Đói", "饱|bǎo|Tính từ|No", "渴|kě|Tính từ|Khát", "困|kùn|Tính từ|Buồn ngủ", "瘦|shòu|Tính từ|Gầy", "胖|pàng|Tính từ|Béo / Mập", "矮|ǎi|Tính từ|Thấp", "年轻|niánqīng|Tính từ|Trẻ tuổi", "老|lǎo|Tính từ|Già / Cũ", "相同|xiāngtóng|Tính từ|Giống nhau", "不同|bùtóng|Tính từ|Khác nhau", "正常|zhèngcháng|Tính từ|Bình thường", "突然|tūrán|Phó từ|Đột nhiên", "马上|mǎshàng|Phó từ|Lập tức / Ngay", "立刻|lìkè|Phó từ|Ngay lập tức", "终于|zhōngyú|Phó từ|Cuối cùng thì", "总是|zǒngshì|Phó từ|Luôn luôn", "经常|jīngcháng|Phó từ|Thường xuyên", "往往|wǎngwǎng|Phó từ|Thường hay", "偶尔|ǒu'ěr|Phó từ|Thỉnh thoảng", "几乎|jīhū|Phó từ|Hầu như / Gần như", "大概|dàgài|Phó từ|Đại khái / Khoảng", "一定|yīdìng|Phó từ|Nhất định", "必须|bìxū|Phó từ|Nhất thiết phải", "其实|qíshí|Phó từ|Thực ra", "原来|yuánlái|Phó từ|Hóa ra / Ban đầu", "本来|běnlái|Phó từ|Vốn dĩ", "专门|zhuānmén|Phó từ|Chuyên môn", "互相|hùxiāng|Phó từ|Lẫn nhau", "渐渐|jiànjiàn|Phó từ|Dần dần", "越来越|yuèláiyuè|Phó từ|Ngày càng", "把|bǎ|Giới/Liên từ|Đem / Lấy (giới từ)", "被|bèi|Giới/Liên từ|Bị / Được (giới từ)", "关于|guānyú|Giới/Liên từ|Về (vấn đề gì)", "对于|duìyú|Giới/Liên từ|Đối với", "根据|gēnjù|Giới/Liên từ|Căn cứ vào", "按照|ànzhào|Giới/Liên từ|Theo / Dựa theo", "除了|chúle|Giới/Liên từ|Ngoài... ra", "为了|wèile|Giới/Liên từ|Để / Vì", "虽然|suīrán|Giới/Liên từ|Mặc dù", "然而|rán'ér|Giới/Liên từ|Tuy nhiên", "不但|búdàn|Giới/Liên từ|Không những", "而且|érqiě|Giới/Liên từ|Mà còn", "只要|zhǐyào|Giới/Liên từ|Chỉ cần", "只有|zhǐyǒu|Giới/Liên từ|Chỉ có", "无论|wúlùn|Giới/Liên từ|Bất kể / Dù cho", "否则|fǒuzé|Giới/Liên từ|Nếu không thì", "因此|yīncǐ|Giới/Liên từ|Do đó / Vì vậy", "于是|yúshì|Giới/Liên từ|Thế là", "种|zhǒng|Lượng từ|Loại / Chủng loại", "篇|piān|Lượng từ|Bài (văn, báo)", "首|shǒu|Lượng từ|Bài (thơ, hát)", "辆|liàng|Lượng từ|Chiếc (xe)", "台|tái|Lượng từ|Cỗ / Chiếc (máy tính, tivi)", "把|bǎ|Lượng từ|Cái / Chiếc (ghế, ô, dao)", "层|céng|Lượng từ|Tầng / Lớp", "段|duàn|Lượng từ|Đoạn / Quãng"]
+            ]
+        };
+
+        // Hàm loại bỏ dấu thanh điệu Pinyin để tạo chuỗi gõ nhanh không dấu (VD: nǐ hǎo -> nihao)
+        function stripPinyinTones(pinyin) {
+            return pinyin
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/ü/g, "v")
+                .replace(/[^a-zA-Z0-9]/g, "")
+                .toLowerCase();
+        }
+
+        // Sinh câu ví dụ ngữ cảnh tự nhiên theo từ loại chuẩn ngôn ngữ học
+        function generateContextualExample(hanzi, pinyin, pos, meaning) {
+            const cleanMeaning = meaning.split('/')[0].trim().toLowerCase();
+            if (pos === "Danh từ") {
+                return {
+                    exHanzi: `我很喜欢这个${hanzi}。`,
+                    exPinyin: `Wǒ hěn xǐhuan zhège ${pinyin}.`,
+                    exMeaning: `Tôi rất thích ${cleanMeaning} này.`
+                };
+            } else if (pos === "Động từ") {
+                return {
+                    exHanzi: `我们每天都要${hanzi}。`,
+                    exPinyin: `Wǒmen měitiān dōu yào ${pinyin}.`,
+                    exMeaning: `Chúng ta mỗi ngày đều cần ${cleanMeaning}.`
+                };
+            } else if (pos === "Tính từ") {
+                return {
+                    exHanzi: `今天这里非常${hanzi}。`,
+                    exPinyin: `Jīntiān zhèlǐ fēicháng ${pinyin}.`,
+                    exMeaning: `Hôm nay ở đây vô cùng ${cleanMeaning}.`
+                };
+            } else if (pos === "Phó từ") {
+                return {
+                    exHanzi: `他${hanzi}努力学习汉语。`,
+                    exPinyin: `Tā ${pinyin} nǔlì xuéxí Hànyǔ.`,
+                    exMeaning: `Anh ấy (${cleanMeaning}) nỗ lực học tiếng Hán.`
+                };
+            }
+            return {
+                exHanzi: `请用“${hanzi}”造一个句子。`,
+                exPinyin: `Qǐng yòng “${pinyin}” zào yī gè jùzi.`,
+                exMeaning: `Hãy đặt một câu với từ “${meaning}”.`
+            };
+        }
+
+        // Khởi tạo mảng HSK_VOCABULARY hoàn chỉnh từ RAW_CORPUS_DATA + localStorage
+        let HSK_VOCABULARY = [];
+        const CUSTOM_STORAGE_KEY = "cosmic_hanzi_custom_vocab_v1";
+
+        function buildVocabularyDatabase() {
+            const list = [];
+            let uid = 1;
+
+            [1, 2, 3].forEach(level => {
+                const groups = RAW_CORPUS_DATA[level] || [];
+                groups.forEach(group => {
+                    group.forEach(entry => {
+                        const [hanzi, pinyin, pos, meaning] = entry.split("|");
+                        const plain = stripPinyinTones(pinyin);
+                        const ex = generateContextualExample(hanzi, pinyin, pos, meaning);
+                        list.push({
+                            id: uid++,
+                            level,
+                            isCustom: false,
+                            hanzi,
+                            pinyin,
+                            plain,
+                            pos,
+                            meaning,
+                            ...ex
+                        });
+                    });
+                });
+            });
+
+            // Nạp thêm từ tùy chỉnh từ localStorage nếu có
+            try {
+                const saved = JSON.parse(localStorage.getItem(CUSTOM_STORAGE_KEY) || "[]");
+                saved.forEach(item => {
+                    list.push({
+                        id: uid++,
+                        level: 'CUSTOM',
+                        isCustom: true,
+                        hanzi: item.hanzi,
+                        pinyin: item.pinyin,
+                        plain: stripPinyinTones(item.pinyin),
+                        pos: item.pos || "Tự nhập",
+                        meaning: item.meaning,
+                        ...generateContextualExample(item.hanzi, item.pinyin, "Danh từ", item.meaning)
+                    });
+                });
+                document.getElementById('customCountInfo').textContent = `Đang có: ${saved.length} từ tự nhập`;
+            } catch (e) {}
+
+            HSK_VOCABULARY = list;
+            document.getElementById('navVocabTotal').textContent = HSK_VOCABULARY.length;
+        }
+
+        /* =========================================================================
+           2. CƠ SỞ DỮ LIỆU 32 CẤU TRÚC NGỮ PHÁP & MẪU CÂU HSK 1 - 3 (CHUẨN 3.0)
+           ========================================================================= */
+        const HSK_GRAMMAR = [
+            // --- HSK 1 (10 chủ điểm) ---
+            { id: "g1", level: 1, title: "1. Câu phán đoán với chữ 是 (shì)", formula: "Chủ ngữ + 是 + Tân ngữ (Danh từ)", explanation: "Xác định danh tính, nghề nghiệp hoặc tính chất. Phủ định dùng 不是 (bú shì).", examples: [{ hanzi: "我是越南学生。", pinyin: "Wǒ shì Yuènán xuésheng.", meaning: "Tôi là học sinh Việt Nam." }, { hanzi: "他不是医生。", pinyin: "Tā bú shì yīshēng.", meaning: "Anh ấy không phải bác sĩ." }] },
+            { id: "g2", level: 1, title: "2. Trợ từ kết cấu 的 (de) biểu thị sở hữu", formula: "Định ngữ + 的 + Trung tâm ngữ", explanation: "Biểu thị sở hữu ('của'). Có thể lược bỏ 的 với quan hệ thân thuộc gần gũi.", examples: [{ hanzi: "这是我的汉语书。", pinyin: "Zhè shì wǒ de Hànyǔ shū.", meaning: "Đây là sách tiếng Hán của tôi." }, { hanzi: "她是我妈妈。", pinyin: "Tā shì wǒ māma.", meaning: "Bà ấy là mẹ tôi." }] },
+            { id: "g3", level: 1, title: "3. Câu vị ngữ tính từ với phó từ 很 (hěn)", formula: "Chủ ngữ + 很 + Tính từ", explanation: "Trong câu trần thuật tiếng Trung, tính từ làm vị ngữ thường đi kèm 很 để giữ nhịp điệu tự nhiên, không nhất thiết mang nghĩa 'rất'.", examples: [{ hanzi: "今天天气很好。", pinyin: "Jīntiān tiānqì hěn hǎo.", meaning: "Thời tiết hôm nay đẹp." }, { hanzi: "这个苹果很大。", pinyin: "Zhège píngguǒ hěn dà.", meaning: "Quả táo này to." }] },
+            { id: "g4", level: 1, title: "4. Câu hỏi chính phản (Động từ + 不 + Động từ)", formula: "Chủ ngữ + Động từ/Tính từ + 不 + Động từ/Tính từ?", explanation: "Dạng câu hỏi lựa chọn khẳng định hoặc phủ định, không cần dùng 吗 ở cuối câu.", examples: [{ hanzi: "你去不去学校？", pinyin: "Nǐ qù bú qù xuéxiào?", meaning: "Bạn có đi đến trường không?" }, { hanzi: "这本书好不好看？", pinyin: "Zhè běn shū hǎo bù hǎokàn?", meaning: "Cuốn sách này có hay không?" }] },
+            { id: "g5", level: 1, title: "5. Giới từ 在 (zài) chỉ địa điểm diễn ra hành động", formula: "Chủ ngữ + 在 + Địa điểm + Động từ", explanation: "Khác với tiếng Việt (làm gì ở đâu), tiếng Trung đặt cụm từ chỉ địa điểm TRƯỚC động từ.", examples: [{ hanzi: "我在图书馆学习。", pinyin: "Wǒ zài túshūguǎn xuéxí.", meaning: "Tôi học tập ở thư viện." }, { hanzi: "爸爸在医院工作。", pinyin: "Bàba zài yīyuàn gōngzuò.", meaning: "Bố làm việc ở bệnh viện." }] },
+            { id: "g6", level: 1, title: "6. Động từ năng nguyện 会 (huì) chỉ kỹ năng", formula: "Chủ ngữ + 会 + Động từ", explanation: "Biểu thị khả năng đạt được thông qua học tập, rèn luyện.", examples: [{ hanzi: "我会说汉语。", pinyin: "Wǒ huì shuō Hànyǔ.", meaning: "Tôi biết nói tiếng Hán." }, { hanzi: "他不会写这个汉字。", pinyin: "Tā bú huì xiě zhège Hànzì.", meaning: "Anh ấy không biết viết chữ Hán này." }] },
+            { id: "g7", level: 1, title: "7. Trợ từ ngữ khí 了 (le) chỉ sự thay đổi", formula: "Chủ ngữ + Vị ngữ + 了", explanation: "Đặt cuối câu biểu thị tình huống mới xuất hiện hoặc trạng thái đã thay đổi.", examples: [{ hanzi: "下雨了，快回家吧。", pinyin: "Xià yǔ le, kuài huí jiā ba.", meaning: "Trời mưa rồi, mau về nhà thôi." }, { hanzi: "我现在不冷了。", pinyin: "Wǒ xiànzài bù lěng le.", meaning: "Bây giờ tôi hết lạnh rồi." }] },
+            { id: "g8", level: 1, title: "8. Cấu trúc 是……的 (shì...de) nhấn mạnh", formula: "Chủ ngữ + 是 + Thời gian/Địa điểm/Cách thức + Động từ + 的", explanation: "Nhấn mạnh thời gian, địa điểm hoặc phương thức của hành động đã xảy ra trong quá khứ.", examples: [{ hanzi: "我是昨天到北京的。", pinyin: "Wǒ shì zuótiān dào Běijīng de.", meaning: "Tôi đến Bắc Kinh vào hôm qua." }, { hanzi: "我们是坐飞机来的。", pinyin: "Wǒmen shì zuò fēijī lái de.", meaning: "Chúng tôi đi máy bay tới." }] },
+            { id: "g9", level: 1, title: "9. Biểu thị sự tồn tại với 有 (yǒu)", formula: "Địa điểm + 有 + Người/Vật", explanation: "Diễn đạt ở một nơi nào đó có người hoặc vật gì tồn tại.", examples: [{ hanzi: "桌子上有一台电脑。", pinyin: "Zhuōzi shàng yǒu yī tái diànnǎo.", meaning: "Trên bàn có một chiếc máy tính." }, { hanzi: "学校里有很多学生。", pinyin: "Xuéxiào lǐ yǒu hěn duō xuésheng.", meaning: "Trong trường có rất nhiều học sinh." }] },
+            { id: "g10", level: 1, title: "10. Trợ từ ngữ khí 呢 (ne) hỏi tỉnh lược", formula: "Danh từ / Đại từ + 呢？", explanation: "Dùng để hỏi ngược lại dựa trên ngữ cảnh trước đó ('...thì sao?').", examples: [{ hanzi: "我很好，你呢？", pinyin: "Wǒ hěn hǎo, nǐ ne?", meaning: "Tôi rất khỏe, còn bạn thì sao?" }, { hanzi: "我的手机呢？", pinyin: "Wǒ de shǒujī ne?", meaning: "Điện thoại của tôi đâu rồi?" }] },
+
+            // --- HSK 2 (11 chủ điểm) ---
+            { id: "g11", level: 2, title: "11. Câu so sánh hơn với chữ 比 (bǐ)", formula: "A + 比 + B + Tính từ (+ 多了 / 得多 / 一点儿)", explanation: "So sánh A hơn B về tính chất. Không dùng 很 trước tính từ; dùng 多了/得多 sau tính từ để nhấn mạnh mức độ lớn.", examples: [{ hanzi: "今天比昨天冷得多。", pinyin: "Jīntiān bǐ zuótiān lěng de duō.", meaning: "Hôm nay lạnh hơn hôm qua nhiều." }, { hanzi: "坐地铁比坐公共汽车快。", pinyin: "Zuò dìtiě bǐ zuò gōnggòng qìchē kuài.", meaning: "Đi tàu điện ngầm nhanh hơn xe buýt." }] },
+            { id: "g12", level: 2, title: "12. So sánh không bằng với 没有 (méiyǒu)", formula: "A + 没有 + B (+ 这么/那么) + Tính từ", explanation: "Diễn đạt A không đạt đến mức độ như B ('A không ... bằng B').", examples: [{ hanzi: "我哥哥没有我高。", pinyin: "Wǒ gēge méiyǒu wǒ gāo.", meaning: "Anh trai tôi không cao bằng tôi." }, { hanzi: "这里没有北京那么冷。", pinyin: "Zhèlǐ méiyǒu Běijīng nàme lěng.", meaning: "Ở đây không lạnh bằng Bắc Kinh." }] },
+            { id: "g13", level: 2, title: "13. Bổ ngữ trạng thái với 得 (de)", formula: "Động từ + 得 + (Phó từ) + Tính từ", explanation: "Miêu tả mức độ, trạng thái của động tác. Nếu có tân ngữ phải lặp lại động từ trước 得.", examples: [{ hanzi: "他说汉语说得非常流利。", pinyin: "Tā shuō Hànyǔ shuō de fēicháng liúlì.", meaning: "Anh ấy nói tiếng Hán vô cùng lưu loát." }, { hanzi: "你今天起得很早。", pinyin: "Nǐ jīntiān qǐ de hěn zǎo.", meaning: "Hôm nay bạn dậy rất sớm." }] },
+            { id: "g14", level: 2, title: "14. Trợ từ động thái 过 (guo) chỉ trải nghiệm", formula: "Chủ ngữ + Động từ + 过 + Tân ngữ", explanation: "Nhấn mạnh đã từng có kinh nghiệm làm việc gì trong quá khứ. Phủ định dùng 没 + Động từ + 过.", examples: [{ hanzi: "我去过三次中国。", pinyin: "Wǒ qùguo sān cì Zhōngguó.", meaning: "Tôi đã từng đi Trung Quốc 3 lần." }, { hanzi: "我没看过这部电影。", pinyin: "Wǒ méi kànguo zhè bù diànyǐng.", meaning: "Tôi chưa từng xem bộ phim này." }] },
+            { id: "g15", level: 2, title: "15. Trợ từ động thái 着 (zhe) duy trì trạng thái", formula: "Động từ + 着 (+ Tân ngữ)", explanation: "Biểu thị trạng thái đang tiếp diễn hoặc duy trì sau hành động.", examples: [{ hanzi: "门开着呢，请进吧。", pinyin: "Mén kāizhe ne, qǐng jìn ba.", meaning: "Cửa đang mở đấy, mời vào đi." }, { hanzi: "她穿着一件红衣服。", pinyin: "Tā chuānzhe yī jiàn hóng yīfu.", meaning: "Cô ấy đang mặc một chiếc áo đỏ." }] },
+            { id: "g16", level: 2, title: "16. Hành động sắp xảy ra: 快要……了", formula: "快要 / 就要 / 快 + Động từ/Tính từ + 了", explanation: "Biểu thị sự việc sắp sửa diễn ra trong thời gian rất ngắn.", examples: [{ hanzi: "火车快要开了。", pinyin: "Huǒchē kuàiyào kāi le.", meaning: "Tàu hỏa sắp chạy rồi." }, { hanzi: "下个月我就要毕业了。", pinyin: "Xià gè yuè wǒ jiùyào bìyè le.", meaning: "Tháng sau tôi sắp tốt nghiệp rồi." }] },
+            { id: "g17", level: 2, title: "17. Câu liên động (Hai hành động nối tiếp)", formula: "Chủ ngữ + Động từ 1 + Tân ngữ 1 + Động từ 2 + Tân ngữ 2", explanation: "Hai cụm động từ cùng thuộc một chủ ngữ; hành động 1 thường là phương thức hoặc mục đích cho hành động 2.", examples: [{ hanzi: "我去机场接朋友。", pinyin: "Wǒ qù jīchǎng jiē péngyou.", meaning: "Tôi đi sân bay đón bạn." }, { hanzi: "我们坐船去旅游。", pinyin: "Wǒmen zuò chuán qù lǚyóu.", meaning: "Chúng tôi đi tàu thủy đi du lịch." }] },
+            { id: "g18", level: 2, title: "18. Phó từ 就 (jiù) và 才 (cái) chỉ thời gian", formula: "Thời gian + 就 (sớm/nhanh)  |  Thời gian + 才 (muộn/chậm)", explanation: "就 biểu thị hành động diễn ra sớm hơn dự kiến; 才 biểu thị diễn ra muộn hơn dự kiến.", examples: [{ hanzi: "他七点就到教室了。", pinyin: "Tā qī diǎn jiù dào jiàoshì le.", meaning: "7 giờ anh ấy đã đến lớp rồi (sớm)." }, { hanzi: "他九点才起床。", pinyin: "Tā jiǔ diǎn cái qǐchuáng.", meaning: "9 giờ anh ấy mới thức dậy (muộn)." }] },
+            { id: "g19", level: 2, title: "19. Bổ ngữ kết quả (Động từ + 完/好/到/懂)", formula: "Động từ + Động từ/Tính từ kết quả (+ 了)", explanation: "Biểu thị kết quả cụ thể của động tác (làm xong, tìm thấy, nghe hiểu...).", examples: [{ hanzi: "我已经做完作业了。", pinyin: "Wǒ yǐjīng zuòwán zuòyè le.", meaning: "Tôi đã làm xong bài tập rồi." }, { hanzi: "你听懂老师的话了吗？", pinyin: "Nǐ tīngdǒng lǎoshī de huà le ma?", meaning: "Bạn đã nghe hiểu lời thầy giáo chưa?" }] },
+            { id: "g20", level: 2, title: "20. Câu cầu khiến phủ định với 别 (bié)", formula: "别 + Động từ / Tính từ (+ 了)", explanation: "Dùng để khuyên ngăn hoặc yêu cầu ai đó đừng làm gì.", examples: [{ hanzi: "别担心，一切都会好的。", pinyin: "Bié dānxīn, yīqiè dōu huì hǎo de.", meaning: "Đừng lo lắng, mọi chuyện rồi sẽ ổn thôi." }, { hanzi: "太晚了，别看手机了。", pinyin: "Tài wǎn le, bié kàn shǒujī le.", meaning: "Muộn quá rồi, đừng xem điện thoại nữa." }] },
+            { id: "g21", level: 2, title: "21. Liên từ nhân quả 因为……，所以……", formula: "因为 + Nguyên nhân, 所以 + Kết quả", explanation: "Nối hai vế câu chỉ nguyên nhân và kết quả ('Bởi vì... cho nên...').", examples: [{ hanzi: "因为下雪，所以路很滑。", pinyin: "Yīnwèi xià xuě, suǒyǐ lù hěn huá.", meaning: "Vì tuyết rơi nên đường rất trơn." }, { hanzi: "因为生病，他没来上班。", pinyin: "Yīnwèi shēngbìng, tā méi lái shàngbān.", meaning: "Vì bị ốm nên anh ấy không đi làm." }] },
+
+            // --- HSK 3 (11 chủ điểm) ---
+            { id: "g22", level: 3, title: "22. Câu chữ 把 (bǎ) xử lý đối tượng", formula: "Chủ ngữ + 把 + Tân ngữ xác định + Động từ + Thành phần khác", explanation: "Nhấn mạnh chủ ngữ tác động làm tân ngữ thay đổi vị trí hoặc trạng thái. Sau động từ bắt buộc có thành phần bổ sung (了, 着, bổ ngữ...).", examples: [{ hanzi: "请把护照放在桌子上。", pinyin: "Qǐng bǎ hùzhào fàng zài zhuōzi shàng.", meaning: "Xin hãy đặt hộ chiếu lên trên bàn." }, { hanzi: "他把房间打扫干净了。", pinyin: "Tā bǎ fángjiān dǎsǎo gānjìng le.", meaning: "Anh ấy đã dọn sạch căn phòng rồi." }] },
+            { id: "g23", level: 3, title: "23. Câu bị động với chữ 被 (bèi)", formula: "Đối tượng chịu tác động + 被 + (Tác nhân) + Động từ + Thành phần khác", explanation: "Biểu thị nghĩa bị động ('bị/được'). Có thể lược bỏ tác nhân gây ra hành động.", examples: [{ hanzi: "我的自行车被弟弟骑走了。", pinyin: "Wǒ de zìxíngchē bèi dìdi qízǒu le.", meaning: "Xe đạp của tôi bị em trai đạp đi mất rồi." }, { hanzi: "这个问题终于被解决了。", pinyin: "Zhège wèntí zhōngyú bèi jiějué le.", meaning: "Vấn đề này cuối cùng cũng được giải quyết." }] },
+            { id: "g24", level: 3, title: "24. So sánh ngang bằng 跟 / 和……一样", formula: "A + 跟 / 和 + B + 一样 (+ Tính từ)", explanation: "Biểu thị A và B giống nhau về một đặc điểm nào đó. Phủ định dùng 不一样.", examples: [{ hanzi: "他的性格跟我一样热情。", pinyin: "Tā de xìnggé gēn wǒ yīyàng rèqíng.", meaning: "Tính cách anh ấy nhiệt tình giống tôi." }, { hanzi: "这件衣服和那件一样贵。", pinyin: "Zhè jiàn yīfu hé nà jiàn yīyàng guì.", meaning: "Bộ quần áo này đắt ngang bộ kia." }] },
+            { id: "g25", level: 3, title: "25. Bổ ngữ xu hướng kép (上来 / 下去 / 出来...)", formula: "Động từ + 进/出/上/下/回/过 + 来/去", explanation: "Miêu tả phương hướng di chuyển của động tác so với vị trí người nói (来 hướng về người nói, 去 rời xa người nói).", examples: [{ hanzi: "他从图书馆走出来了。", pinyin: "Tā cóng túshūguǎn zǒuchūlái le.", meaning: "Anh ấy từ trong thư viện đi ra rồi." }, { hanzi: "请把行李箱搬上去吧。", pinyin: "Qǐng bǎ xínglixiāng bānshàngqù ba.", meaning: "Làm ơn khiêng va li lên trên đi." }] },
+            { id: "g26", level: 3, title: "26. Bổ ngữ khả năng (Động từ + 得/不 + Bổ ngữ)", formula: "Động từ + 得 (có thể) / 不 (không thể) + Kết quả/Xu hướng", explanation: "Biểu thị điều kiện khách quan hoặc năng lực có cho phép thực hiện được kết quả hay không.", examples: [{ hanzi: "黑板上的字我看得清楚。", pinyin: "Hēibǎn shàng de zì wǒ kàn de qīngchu.", meaning: "Chữ trên bảng đen tôi nhìn rõ được." }, { hanzi: "作业太多，今天做不完。", pinyin: "Zuòyè tài duō, jīntiān zuò bù wán.", meaning: "Bài tập nhiều quá, hôm nay không làm xong nổi." }] },
+            { id: "g27", level: 3, title: "27. Trợ từ kết cấu 地 (de) nối trạng ngữ", formula: "Tính từ / Phó từ + 地 + Động từ", explanation: "Đứng trước động từ để miêu tả cách thức, thái độ diễn ra hành động.", examples: [{ hanzi: "她认真地写着汉字。", pinyin: "Tā rènzhēn de xiězhe Hànzì.", meaning: "Cô ấy đang viết chữ Hán một cách nghiêm túc." }, { hanzi: "大家愉快地讨论这个问题。", pinyin: "Dàjiā yúkuài de tǎolùn zhège wèntí.", meaning: "Mọi người vui vẻ thảo luận vấn đề này." }] },
+            { id: "g28", level: 3, title: "28. Cấu trúc tiến triển 越来越…… (Ngày càng...)", formula: "Chủ ngữ + 越来越 + Tính từ / Động từ tâm lý", explanation: "Biểu thị mức độ thay đổi tăng dần theo thời gian.", examples: [{ hanzi: "你的汉语水平越来越高了。", pinyin: "Nǐ de Hànyǔ shuǐpíng yuèláiyuè gāo le.", meaning: "Trình độ tiếng Hán của bạn ngày càng cao rồi." }, { hanzi: "我越来越喜欢中国文化。", pinyin: "Wǒ yuèláiyuè xǐhuan Zhōngguó wénhuà.", meaning: "Tôi ngày càng thích văn hóa Trung Quốc." }] },
+            { id: "g29", level: 3, title: "29. Hai hành động song song: 一边……，一边……", formula: "Chủ ngữ + 一边 + Động từ 1, 一边 + Động từ 2", explanation: "Diễn đạt hai động tác diễn ra đồng thời cùng một lúc.", examples: [{ hanzi: "他喜欢一边听音乐一边看书。", pinyin: "Tā xǐhuan yībiān tīng yīnyuè yībiān kànshū.", meaning: "Anh ấy thích vừa nghe nhạc vừa đọc sách." }, { hanzi: "我们一边喝茶一边聊天吧。", pinyin: "Wǒmen yībiān hē chá yībiān liáotiān ba.", meaning: "Chúng ta vừa uống trà vừa trò chuyện nhé." }] },
+            { id: "g30", level: 3, title: "30. Liên từ tăng tiến 不但……，而且……", formula: "不但 + Vế 1, 而且 + Vế 2", explanation: "Biểu thị quan hệ tăng tiến ('Không những... mà còn...').", examples: [{ hanzi: "她不但聪明，而且非常努力。", pinyin: "Tā búdàn cōngming, érqiě fēicháng nǔlì.", meaning: "Cô ấy không những thông minh mà còn vô cùng nỗ lực." }, { hanzi: "这个城市不但干净，而且很安全。", pinyin: "Zhège chéngshì búdàn gānjìng, érqiě hěn ānquán.", meaning: "Thành phố này không những sạch sẽ mà còn rất an toàn." }] },
+            { id: "g31", level: 3, title: "31. Điều kiện đủ 只要……，就…… (Chỉ cần... thì...)", formula: "只要 + Điều kiện, Chủ ngữ + 就 + Kết quả", explanation: "Chỉ cần có điều kiện ở vế trước thì tất yếu dẫn đến kết quả ở vế sau.", examples: [{ hanzi: "只要坚持练习，就一定会成功。", pinyin: "Zhǐyào jiānchí liànxí, jiù yīdìng huì chénggōng.", meaning: "Chỉ cần kiên trì luyện tập thì nhất định sẽ thành công." }, { hanzi: "只要天气好，我们就去公园。", pinyin: "Zhǐyào tiānqì hǎo, wǒmen jiù qù gōngyuán.", meaning: "Chỉ cần thời tiết đẹp là chúng ta đi công viên." }] },
+            { id: "g32", level: 3, title: "32. Điều kiện duy nhất 只有……，才…… (Chỉ có... mới...)", formula: "只有 + Điều kiện duy nhất, Chủ ngữ + 才 + Kết quả", explanation: "Nhấn mạnh điều kiện bắt buộc và duy nhất để đạt được kết quả.", examples: [{ hanzi: "只有保护环境，人类才能健康生活。", pinyin: "Zhǐyǒu bǎohù huánjìng, rénlèi cái néng jiànkāng shēnghuó.", meaning: "Chỉ có bảo vệ môi trường thì loài người mới có thể sống khỏe mạnh." }, { hanzi: "只有多听多说，才能提高口语。", pinyin: "Zhǐyǒu duō tīng duō shuō, cái néng tígāo kǒuyǔ.", meaning: "Chỉ có nghe nhiều nói nhiều mới có thể nâng cao khẩu ngữ." }] }
+        ];
+
+        /* =========================================================================
+           3. QUẢN LÝ TRẠNG THÁI GIAO DIỆN: NAVBAR AUTO-HIDE, FULLSCREEN, PINYIN
+           ========================================================================= */
+        let showPinyin = true;
+        let soundEnabled = true;
+        let isNavAutoHide = false;
+        let isTheaterFullscreen = false;
+
+        let currentVocabFilter = 'ALL';
+        let currentVocabPage = 1;
+        const VOCAB_PER_PAGE = 24;
+        let currentGrammarFilter = 'ALL';
+
+        // Bật/tắt chế độ Navbar tự động thu gọn khi di chuột
+        function toggleNavAutoHide() {
+            isNavAutoHide = !isNavAutoHide;
+            const body = document.body;
+            const mainArea = document.getElementById('mainContentArea');
+            const pinText = document.getElementById('navPinText');
+            const pinIcon = document.getElementById('navPinIcon');
+
+            if (isNavAutoHide) {
+                body.classList.add('nav-autohide');
+                mainArea.classList.remove('pt-14');
+                mainArea.classList.add('pt-4');
+                pinText.textContent = "Tự ẩn";
+                pinIcon.className = "fa-solid fa-eye-slash";
+                showToast("Navbar đã chuyển sang chế độ Tự thu gọn (Di chuột lên mép trên để mở)", "info");
+            } else {
+                body.classList.remove('nav-autohide');
+                mainArea.classList.remove('pt-4');
+                mainArea.classList.add('pt-14');
+                pinText.textContent = "Ghim";
+                pinIcon.className = "fa-solid fa-thumbtack";
+                showToast("Đã ghim cố định thanh Navbar", "info");
+            }
+            setTimeout(resizeCanvas, 320);
+        }
+
+        // Phóng to Game toàn màn hình (Kết hợp Fullscreen API + Theater Mode 100vw x 100vh)
+        function toggleGameFullscreen() {
+            isTheaterFullscreen = !isTheaterFullscreen;
+            const body = document.body;
+            const icon = document.getElementById('fullscreenIcon');
+            const text = document.getElementById('fullscreenText');
+
+            if (isTheaterFullscreen) {
+                body.classList.add('game-theater-mode');
+                icon.className = "fa-solid fa-compress";
+                text.textContent = "Thu nhỏ (ESC)";
+                // Yêu cầu Fullscreen trình duyệt nếu được hỗ trợ
+                const elem = document.documentElement;
+                if (elem.requestFullscreen && !document.fullscreenElement) {
+                    elem.requestFullscreen().catch(() => {});
+                }
+            } else {
+                body.classList.remove('game-theater-mode');
+                icon.className = "fa-solid fa-expand";
+                text.textContent = "Phóng to hết cỡ";
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+
+            setTimeout(() => {
+                resizeCanvas();
+                if (gameState.isRunning) {
+                    document.getElementById('gameInput').focus();
+                }
+            }, 100);
+        }
+
+        function startGameFullscreen() {
+            if (!isTheaterFullscreen) {
+                toggleGameFullscreen();
+            }
+            setTimeout(startGame, 120);
+        }
+
+        function exitFullscreenIfActive() {
+            if (isTheaterFullscreen) {
+                toggleGameFullscreen();
+            }
+        }
+
+        // Đồng bộ nếu người dùng nhấn phím ESC để thoát Fullscreen trình duyệt
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && isTheaterFullscreen) {
+                isTheaterFullscreen = false;
+                document.body.classList.remove('game-theater-mode');
+                document.getElementById('fullscreenIcon').className = "fa-solid fa-expand";
+                document.getElementById('fullscreenText').textContent = "Phóng to hết cỡ";
+                setTimeout(resizeCanvas, 100);
+            }
+        });
+
+        // Cho phép bấm phím ESC để thoát Theater mode ngay cả khi không dùng native fullscreen
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isTheaterFullscreen) {
+                toggleGameFullscreen();
+            }
+        });
+
+        // Công tắc Pinyin toàn cục
+        function togglePinyin() {
+            showPinyin = !showPinyin;
+            const body = document.body;
+            const statusText = document.getElementById('pinyinStatusText');
+            const eyeIcon = document.getElementById('pinyinEyeIcon');
+            const btn = document.getElementById('pinyinToggleBtn');
+
+            if (showPinyin) {
+                body.classList.remove('hide-pinyin');
+                statusText.textContent = "BẬT";
+                eyeIcon.className = "fa-solid fa-eye";
+                btn.classList.remove('from-slate-500', 'to-slate-600');
+                btn.classList.add('from-amber-400', 'to-orange-400');
+                showToast("Đã BẬT hiển thị Pinyin", "info");
+            } else {
+                body.classList.add('hide-pinyin');
+                statusText.textContent = "TẮT";
+                eyeIcon.className = "fa-solid fa-eye-slash";
+                btn.classList.remove('from-amber-400', 'to-orange-400');
+                btn.classList.add('from-slate-500', 'to-slate-600');
+                showToast("Đã TẮT Pinyin — Luyện phản xạ mặt chữ Hán!", "success");
+            }
+            playSoundEffect('click');
+        }
+
+        // Âm thanh Tone.js & Giọng đọc Web Speech API
+        let synth = null;
+        function initAudio() {
+            if (!synth && window.Tone) {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.01, decay: 0.14, sustain: 0.08, release: 0.25 }
+                }).toDestination();
+                synth.volume.value = -9;
+            }
+        }
+
+        function playSoundEffect(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!synth) return;
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'shoot') synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "16n", now);
+                else if (type === 'hit') synth.triggerAttackRelease(["A2", "D#2"], "8n", now);
+                else if (type === 'gameover') synth.triggerAttackRelease(["G3", "F3", "D#3", "C3"], "4n", now);
+                else if (type === 'click') synth.triggerAttackRelease(["G5"], "32n", now);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').className = soundEnabled
+                ? "fa-solid fa-volume-high"
+                : "fa-solid fa-volume-xmark text-slate-400";
+            showToast(soundEnabled ? "Đã bật âm thanh" : "Đã tắt âm thanh", "info");
+        }
+
+        function speakChinese(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = {
+                info: "bg-indigo-600 text-white",
+                success: "bg-emerald-600 text-white",
+                warning: "bg-amber-500 text-white",
+                danger: "bg-rose-600 text-white"
+            };
+            toast.className = `${colors[type] || colors.info} px-3.5 py-2 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid fa-sparkles"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2200);
+        }
+
+        function switchTab(tabName) {
+            ['game', 'vocab', 'grammar', 'import'].forEach(sec => {
+                const el = document.getElementById(`section-${sec}`);
+                const btn = document.getElementById(`tab-btn-${sec}`);
+                if (sec === tabName) {
+                    el.classList.remove('hidden');
+                    btn.className = "tab-btn flex-1 md:flex-initial px-2.5 py-1 rounded-md text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm";
+                } else {
+                    el.classList.add('hidden');
+                    btn.className = "tab-btn flex-1 md:flex-initial px-2.5 py-1 rounded-md text-xs sm:text-sm font-semibold text-slate-600 hover:text-indigo-700 hover:bg-white transition-all flex items-center justify-center gap-1.5";
+                }
+            });
+
+            if (tabName === 'game') {
+                setTimeout(resizeCanvas, 50);
+            } else if (gameState.isRunning && !gameState.isPaused) {
+                togglePauseGame();
+            }
+            playSoundEffect('click');
+        }
+
+        /* =========================================================================
+           4. RENDER KHO TỪ VỰNG (PHÂN TRANG), NGỮ PHÁP & NHẬP DỮ LIỆU TÙY CHỈNH
+           ========================================================================= */
+        function filterVocab(level) {
+            currentVocabFilter = level;
+            currentVocabPage = 1;
+            document.querySelectorAll('.vocab-filter-btn').forEach(btn => {
+                const btnLvl = btn.getAttribute('data-level');
+                if (String(btnLvl) === String(level)) {
+                    btn.className = "vocab-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm";
+                } else {
+                    btn.className = "vocab-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-indigo-50";
+                }
+            });
+            renderVocabList();
+        }
+
+        function resetVocabPageAndRender() {
+            currentVocabPage = 1;
+            renderVocabList();
+        }
+
+        function changeVocabPage(delta) {
+            currentVocabPage += delta;
+            renderVocabList();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderVocabList() {
+            const grid = document.getElementById('vocabGrid');
+            const query = document.getElementById('vocabSearchInput').value.trim().toLowerCase();
+            const posFilter = document.getElementById('vocabPosFilter').value;
+
+            const filtered = HSK_VOCABULARY.filter(item => {
+                const matchLevel = currentVocabFilter === 'ALL' || String(item.level) === String(currentVocabFilter);
+                const matchPos = posFilter === 'ALL' || item.pos === posFilter;
+                const matchQuery = !query ||
+                    item.hanzi.includes(query) ||
+                    item.pinyin.toLowerCase().includes(query) ||
+                    item.plain.includes(query) ||
+                    item.meaning.toLowerCase().includes(query);
+                return matchLevel && matchPos && matchQuery;
+            });
+
+            document.getElementById('vocabCountBadge').textContent = `${filtered.length} từ`;
+
+            const totalPages = Math.max(1, Math.ceil(filtered.length / VOCAB_PER_PAGE));
+            if (currentVocabPage > totalPages) currentVocabPage = totalPages;
+            if (currentVocabPage < 1) currentVocabPage = 1;
+
+            document.getElementById('pageInfoText').textContent = `Trang ${currentVocabPage} / ${totalPages} (${filtered.length} từ)`;
+            document.getElementById('prevPageBtn').disabled = currentVocabPage <= 1;
+            document.getElementById('nextPageBtn').disabled = currentVocabPage >= totalPages;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full cosmic-card rounded-2xl p-8 text-center text-slate-500 font-semibold">Không tìm thấy từ vựng phù hợp.</div>`;
+                return;
+            }
+
+            const startIdx = (currentVocabPage - 1) * VOCAB_PER_PAGE;
+            const pageItems = filtered.slice(startIdx, startIdx + VOCAB_PER_PAGE);
+
+            const levelColors = {
+                1: "bg-emerald-100 text-emerald-700 border-emerald-200",
+                2: "bg-sky-100 text-sky-700 border-sky-200",
+                3: "bg-purple-100 text-purple-700 border-purple-200",
+                CUSTOM: "bg-amber-100 text-amber-800 border-amber-200"
+            };
+
+            grid.innerHTML = pageItems.map(w => `
+                <div class="cosmic-card rounded-2xl p-3.5 hover:shadow-md transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold border ${levelColors[w.level] || levelColors[1]}">
+                                    ${w.level === 'CUSTOM' ? 'Tự nhập' : 'HSK ' + w.level}
+                                </span>
+                                <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded">${w.pos}</span>
+                            </div>
+                            <button onclick="speakChinese('${w.hanzi}')" title="Nghe phát âm"
+                                class="w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-volume-high text-xs"></i>
+                            </button>
+                        </div>
+                        <div class="mt-2.5 flex items-baseline gap-2.5">
+                            <span class="font-hanzi text-2xl sm:text-3xl font-bold text-slate-900">${w.hanzi}</span>
+                            <span class="pinyin-text text-sm font-semibold text-indigo-600">${w.pinyin}</span>
+                        </div>
+                        <div class="mt-1 text-sm font-bold text-slate-700">${w.meaning}</div>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-indigo-100/70 bg-white/60 rounded-xl p-2">
+                        <div class="flex items-center justify-between gap-1">
+                            <p class="font-hanzi text-xs sm:text-sm font-medium text-slate-800">${w.exHanzi}</p>
+                            <button onclick="speakChinese('${w.exHanzi}')" class="text-indigo-500 hover:text-indigo-700 p-0.5">
+                                <i class="fa-solid fa-circle-play text-sm"></i>
+                            </button>
+                        </div>
+                        <p class="pinyin-text text-[11px] text-indigo-500 mt-0.5">${w.exPinyin}</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5 italic">“${w.exMeaning}”</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterGrammar(level) {
+            currentGrammarFilter = level;
+            document.querySelectorAll('.grammar-filter-btn').forEach(btn => {
+                const btnLvl = btn.getAttribute('data-glevel');
+                btn.className = String(btnLvl) === String(level)
+                    ? "grammar-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white shadow-sm"
+                    : "grammar-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200";
+            });
+            renderGrammarList();
+        }
+
+        function renderGrammarList() {
+            const list = document.getElementById('grammarList');
+            const filtered = HSK_GRAMMAR.filter(g => currentGrammarFilter === 'ALL' || g.level === Number(currentGrammarFilter));
+            const badges = {
+                1: "from-emerald-500 to-teal-500",
+                2: "from-sky-500 to-indigo-500",
+                3: "from-purple-500 to-pink-500"
+            };
+
+            list.innerHTML = filtered.map(item => `
+                <div class="cosmic-card rounded-2xl p-4 flex flex-col justify-between">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold text-white bg-gradient-to-r ${badges[item.level]}">
+                            HSK ${item.level} • Chuẩn 3.0
+                        </span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 mt-2">${item.title}</h3>
+                        <div class="mt-2.5 p-2.5 rounded-xl bg-indigo-50/90 border border-indigo-200 font-hanzi text-xs sm:text-sm font-bold text-indigo-900">
+                            ${item.formula}
+                        </div>
+                        <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">${item.explanation}</p>
+                    </div>
+                    <div class="mt-3 space-y-1.5">
+                        ${item.examples.map(ex => `
+                            <div class="bg-white/80 rounded-xl p-2.5 border border-indigo-50 flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="font-hanzi text-sm font-bold text-slate-800">${ex.hanzi}</p>
+                                    <p class="pinyin-text text-xs text-indigo-600">${ex.pinyin}</p>
+                                    <p class="text-xs text-slate-600">${ex.meaning}</p>
+                                </div>
+                                <button onclick="speakChinese('${ex.hanzi}')"
+                                    class="w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-volume-high text-xs"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Nhập từ vựng tùy chỉnh vào localStorage
+        function importCustomVocabulary() {
+            const raw = document.getElementById('customVocabTextarea').value.trim();
+            if (!raw) {
+                showToast("Vui lòng nhập danh sách từ vựng trước!", "warning");
+                return;
+            }
+            const lines = raw.split('\n');
+            const existing = JSON.parse(localStorage.getItem(CUSTOM_STORAGE_KEY) || "[]");
+            let added = 0;
+
+            lines.forEach(line => {
+                const parts = line.split('|').map(s => s.trim());
+                if (parts.length >= 3 && parts[0] && parts[1] && parts[2]) {
+                    existing.push({ hanzi: parts[0], pinyin: parts[1], meaning: parts[2] });
+                    added++;
+                }
+            });
+
+            if (added > 0) {
+                localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(existing));
+                buildVocabularyDatabase();
+                renderVocabList();
+                document.getElementById('customVocabTextarea').value = "";
+                showToast(`Đã nạp thành công ${added} từ mới vào kho & Game!`, "success");
+            } else {
+                showToast("Sai định dạng! Hãy dùng: Chữ Hán | Pinyin | Nghĩa", "danger");
+            }
+        }
+
+        function clearCustomVocabulary() {
+            localStorage.removeItem(CUSTOM_STORAGE_KEY);
+            buildVocabularyDatabase();
+            renderVocabList();
+            showToast("Đã xóa toàn bộ từ tự nhập.", "info");
+        }
+
+        /* =========================================================================
+           5. ENGINE GAME "MƯA SAO BĂNG HÁN TỰ" (TẦM NHÌN RỘNG & RÕ NÉT)
+           ========================================================================= */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let gameState = {
+            isRunning: false,
+            isPaused: false,
+            score: 0,
+            lives: 3,
+            combo: 0,
+            maxCombo: 0,
+            destroyedCount: 0,
+            wave: 1,
+            meteors: [],
+            particles: [],
+            lasers: [],
+            bgStars: [],
+            missedWords: [],
+            lastSpawnTime: 0,
+            spawnInterval: 2500,
+            animationFrameId: null
+        };
+
+        const METEOR_THEMES = [
+            { bg1: '#fffbeb', bg2: '#fde68a', border: '#f59e0b', glow: 'rgba(251, 191, 36, 0.55)', text: '#451a03' },
+            { bg1: '#f0f9ff', bg2: '#bae6fd', border: '#0284c7', glow: 'rgba(56, 189, 248, 0.55)', text: '#082f49' },
+            { bg1: '#faf5ff', bg2: '#e9d5ff', border: '#9333ea', glow: 'rgba(192, 132, 252, 0.55)', text: '#3b0764' },
+            { bg1: '#fff1f2', bg2: '#fecdd3', border: '#e11d48', glow: 'rgba(251, 113, 133, 0.55)', text: '#4c0519' },
+            { bg1: '#ecfdf5', bg2: '#a7f3d0', border: '#059669', glow: 'rgba(52, 211, 153, 0.55)', text: '#022c22' }
+        ];
+
+        function resizeCanvas() {
+            const wrapper = document.getElementById('gameCanvasWrapper');
+            const rect = wrapper.getBoundingClientRect();
+            const pad = isTheaterFullscreen ? 0 : 12;
+            canvas.width = Math.max(300, rect.width - pad);
+            canvas.height = Math.max(320, rect.height - pad);
+            initBgStars();
+            if (!gameState.isRunning) {
+                drawCosmicBackground();
+            }
+        }
+
+        function initBgStars() {
+            gameState.bgStars = [];
+            const count = Math.floor((canvas.width * canvas.height) / 8500);
+            for (let i = 0; i < count; i++) {
+                gameState.bgStars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * (canvas.height - 60),
+                    r: Math.random() * 2.2 + 0.6,
+                    alpha: Math.random() * 0.8 + 0.2,
+                    speed: Math.random() * 0.02 + 0.005
+                });
+            }
+        }
+
+        function drawCosmicBackground() {
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            skyGrad.addColorStop(0, '#1e1b4b');
+            skyGrad.addColorStop(0.45, '#312e81');
+            skyGrad.addColorStop(0.82, '#6d28d9');
+            skyGrad.addColorStop(1, '#f472b6');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            gameState.bgStars.forEach(star => {
+                star.alpha += star.speed;
+                if (star.alpha > 1 || star.alpha < 0.2) star.speed *= -1;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
+                ctx.fill();
+            });
+
+            // Vùng mặt đất hành tinh (nâng cao hơn một chút ở chế độ toàn màn hình để không bị thanh input che)
+            const groundOffset = isTheaterFullscreen ? 72 : 34;
+            const groundY = canvas.height - groundOffset;
+
+            const shieldGrad = ctx.createLinearGradient(0, groundY - 16, 0, canvas.height);
+            shieldGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+            shieldGrad.addColorStop(0.35, 'rgba(56, 189, 248, 0.35)');
+            shieldGrad.addColorStop(1, 'rgba(79, 70, 229, 0.95)');
+            ctx.fillStyle = shieldGrad;
+            ctx.fillRect(0, groundY - 16, canvas.width, groundOffset + 16);
+
+            ctx.beginPath();
+            ctx.moveTo(0, groundY);
+            ctx.lineTo(canvas.width, groundY);
+            ctx.strokeStyle = '#7dd3fc';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Trạm pháo laser trung tâm
+            const turretX = canvas.width / 2;
+            ctx.beginPath();
+            ctx.arc(turretX, groundY + 4, 20, Math.PI, 0);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(turretX, groundY + 4, 10, Math.PI, 0);
+            ctx.fillStyle = '#fef08a';
+            ctx.fill();
+        }
+
+        function updateInputPlaceholder() {
+            const mode = document.getElementById('gameModeSelect').value;
+            const input = document.getElementById('gameInput');
+            if (mode === 'pinyin') input.placeholder = "Gõ Pinyin không dấu (VD: nihao, xuexi) để bắn...";
+            else if (mode === 'hanzi') input.placeholder = "Gõ Chữ Hán chuẩn (VD: 你好, 学习) để bắn...";
+            else input.placeholder = "Gõ Pinyin không dấu (VD: nihao) hoặc Chữ Hán (VD: 你好)...";
+        }
+
+        function getFilteredPoolForGame() {
+            const lvl = document.getElementById('gameLevelSelect').value;
+            if (lvl === 'ALL') return HSK_VOCABULARY;
+            const pool = HSK_VOCABULARY.filter(w => String(w.level) === String(lvl));
+            return pool.length > 0 ? pool : HSK_VOCABULARY;
+        }
+
+        function spawnMeteor() {
+            const pool = getFilteredPoolForGame();
+            if (!pool.length) return;
+
+            const activeIds = new Set(gameState.meteors.map(m => m.word.id));
+            const candidates = pool.filter(w => !activeIds.has(w.id));
+            const chosenPool = candidates.length > 0 ? candidates : pool;
+            const word = chosenPool[Math.floor(Math.random() * chosenPool.length)];
+            const theme = METEOR_THEMES[Math.floor(Math.random() * METEOR_THEMES.length)];
+
+            // Kích thước thẻ to rõ nét hơn để nhìn cực sớm từ đỉnh màn hình
+            const cardWidth = Math.max(148, word.hanzi.length * 40 + 56);
+            const cardHeight = 88;
+            const topSafeOffset = isTheaterFullscreen ? 52 : 10; // Tránh thanh HUD nổi khi ở fullscreen
+            const margin = 24;
+            const x = margin + Math.random() * Math.max(20, canvas.width - cardWidth - margin * 2);
+
+            const baseSpeed = 0.55 + (gameState.wave - 1) * 0.13 + Math.random() * 0.2;
+
+            gameState.meteors.push({
+                word,
+                theme,
+                x,
+                y: topSafeOffset - cardHeight * 0.35, // Xuất hiện ngay sát mép trên nhìn thấy chữ liền
+                width: cardWidth,
+                height: cardHeight,
+                speed: Math.min(baseSpeed, 2.3),
+                wobbleOffset: Math.random() * Math.PI * 2
+            });
+        }
+
+        function createExplosionParticles(cx, cy, color) {
+            for (let i = 0; i < 24; i++) {
+                const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.3;
+                const speed = Math.random() * 4.5 + 1.5;
+                gameState.particles.push({
+                    x: cx, y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    radius: Math.random() * 4 + 2,
+                    color: i % 2 === 0 ? color : '#fef08a',
+                    life: 1.0
+                });
+            }
+        }
+
+        function createLaserBeam(targetX, targetY, color) {
+            const groundOffset = isTheaterFullscreen ? 72 : 34;
+            gameState.lasers.push({
+                startX: canvas.width / 2,
+                startY: canvas.height - groundOffset,
+                endX: targetX,
+                endY: targetY,
+                color,
+                life: 1.0
+            });
+        }
+
+        function updateHUD() {
+            document.getElementById('gameScore').textContent = gameState.score;
+            document.getElementById('gameCombo').textContent = `x${gameState.combo}`;
+            document.getElementById('gameWave').textContent = gameState.wave;
+            for (let i = 1; i <= 3; i++) {
+                const el = document.getElementById(`heart-${i}`);
+                el.textContent = i <= gameState.lives ? "❤️" : "🖤";
+                el.classList.toggle('opacity-30', i > gameState.lives);
+            }
+        }
+
+        function startGame() {
+            if (gameState.animationFrameId) cancelAnimationFrame(gameState.animationFrameId);
+
+            gameState = {
+                isRunning: true,
+                isPaused: false,
+                score: 0,
+                lives: 3,
+                combo: 0,
+                maxCombo: 0,
+                destroyedCount: 0,
+                wave: 1,
+                meteors: [],
+                particles: [],
+                lasers: [],
+                bgStars: gameState.bgStars,
+                missedWords: [],
+                lastSpawnTime: performance.now(),
+                spawnInterval: 2500,
+                animationFrameId: null
+            };
+
+            updateHUD();
+            document.getElementById('gameOverlay').classList.add('hidden');
+            document.getElementById('startScreenContent').classList.add('hidden');
+            document.getElementById('gameOverContent').classList.add('hidden');
+
+            const pauseBtn = document.getElementById('pauseGameBtn');
+            pauseBtn.disabled = false;
+            document.getElementById('pauseIcon').className = "fa-solid fa-pause";
+            document.getElementById('pauseText').textContent = "Tạm dừng";
+
+            const input = document.getElementById('gameInput');
+            input.value = "";
+            input.focus();
+
+            spawnMeteor();
+            playSoundEffect('click');
+            gameLoop(performance.now());
+        }
+
+        function resetGameIfRunning() {
+            if (gameState.isRunning) startGame();
+        }
+
+        function togglePauseGame() {
+            if (!gameState.isRunning) return;
+            gameState.isPaused = !gameState.isPaused;
+            document.getElementById('pauseIcon').className = gameState.isPaused ? "fa-solid fa-play" : "fa-solid fa-pause";
+            document.getElementById('pauseText').textContent = gameState.isPaused ? "Tiếp tục" : "Tạm dừng";
+
+            if (gameState.isPaused) {
+                ctx.fillStyle = "rgba(15, 23, 42, 0.6)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 28px 'Be Vietnam Pro', sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText("⏸ ĐANG TẠM DỪNG", canvas.width / 2, canvas.height / 2);
+            } else {
+                gameState.lastSpawnTime = performance.now();
+                document.getElementById('gameInput').focus();
+                gameLoop(performance.now());
+            }
+        }
+
+        function endGame() {
+            gameState.isRunning = false;
+            if (gameState.animationFrameId) cancelAnimationFrame(gameState.animationFrameId);
+            document.getElementById('pauseGameBtn').disabled = true;
+            playSoundEffect('gameover');
+
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('finalDestroyed').textContent = gameState.destroyedCount;
+            document.getElementById('finalMaxCombo').textContent = `x${gameState.maxCombo}`;
+
+            const missedContainer = document.getElementById('missedWordsList');
+            missedContainer.innerHTML = gameState.missedWords.length === 0
+                ? `<p class="text-xs text-slate-500 col-span-full">Xuất sắc! Bạn không bỏ lỡ từ nào.</p>`
+                : gameState.missedWords.map(w => `
+                    <div onclick="speakChinese('${w.hanzi}')"
+                        class="flex items-center justify-between p-2 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer">
+                        <div>
+                            <span class="font-hanzi font-bold text-base text-slate-900 mr-1">${w.hanzi}</span>
+                            <span class="pinyin-text text-xs font-semibold text-indigo-600">(${w.pinyin})</span>
+                            <div class="text-xs text-slate-600">${w.meaning}</div>
+                        </div>
+                        <i class="fa-solid fa-volume-high text-rose-500 text-xs"></i>
+                    </div>
+                `).join('');
+
+            document.getElementById('gameOverlay').classList.remove('hidden');
+            document.getElementById('startScreenContent').classList.add('hidden');
+            document.getElementById('gameOverContent').classList.remove('hidden');
+        }
+
+        function gameLoop(timestamp) {
+            if (!gameState.isRunning || gameState.isPaused) return;
+
+            drawCosmicBackground();
+
+            if (timestamp - gameState.lastSpawnTime > gameState.spawnInterval) {
+                spawnMeteor();
+                gameState.lastSpawnTime = timestamp;
+            }
+
+            const groundOffset = isTheaterFullscreen ? 72 : 34;
+            const groundY = canvas.height - groundOffset;
+
+            for (let i = gameState.meteors.length - 1; i >= 0; i--) {
+                const m = gameState.meteors[i];
+                m.y += m.speed;
+                const swayX = Math.sin(timestamp * 0.002 + m.wobbleOffset) * 5;
+                const drawX = m.x + swayX;
+
+                if (m.y + m.height >= groundY) {
+                    gameState.meteors.splice(i, 1);
+                    gameState.lives -= 1;
+                    gameState.combo = 0;
+                    if (!gameState.missedWords.some(item => item.id === m.word.id)) {
+                        gameState.missedWords.push(m.word);
+                    }
+                    createExplosionParticles(drawX + m.width / 2, groundY, '#f43f5e');
+                    playSoundEffect('hit');
+                    const wrapper = document.getElementById('gameCanvasWrapper');
+                    wrapper.classList.remove('animate-shake');
+                    void wrapper.offsetWidth;
+                    wrapper.classList.add('animate-shake');
+                    updateHUD();
+
+                    if (gameState.lives <= 0) {
+                        endGame();
+                        return;
+                    }
+                    continue;
+                }
+
+                // Đuôi sao băng
+                const tailGrad = ctx.createLinearGradient(drawX + m.width / 2, m.y - 34, drawX + m.width / 2, m.y + 8);
+                tailGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+                tailGrad.addColorStop(1, m.theme.glow);
+                ctx.fillStyle = tailGrad;
+                ctx.beginPath();
+                ctx.moveTo(drawX + 14, m.y + 6);
+                ctx.lineTo(drawX + m.width / 2, m.y - 36);
+                ctx.lineTo(drawX + m.width - 14, m.y + 6);
+                ctx.closePath();
+                ctx.fill();
+
+                // Thẻ thiên thạch tương phản cao, chữ Hán cực rõ nét
+                ctx.save();
+                ctx.shadowColor = m.theme.glow;
+                ctx.shadowBlur = 18;
+                const cardGrad = ctx.createLinearGradient(drawX, m.y, drawX, m.y + m.height);
+                cardGrad.addColorStop(0, m.theme.bg1);
+                cardGrad.addColorStop(1, m.theme.bg2);
+
+                roundRect(ctx, drawX, m.y, m.width, m.height, 16);
+                ctx.fillStyle = cardGrad;
+                ctx.fill();
+                ctx.lineWidth = 2.8;
+                ctx.strokeStyle = m.theme.border;
+                ctx.stroke();
+                ctx.restore();
+
+                const centerX = drawX + m.width / 2;
+
+                if (showPinyin) {
+                    ctx.fillStyle = '#4338ca';
+                    ctx.font = "bold 14px 'Be Vietnam Pro', sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText(m.word.pinyin, centerX, m.y + 21);
+                }
+
+                // Chữ Hán kích thước lớn 32px đậm nét
+                ctx.fillStyle = m.theme.text;
+                ctx.font = "900 32px 'Noto Sans SC', sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(m.word.hanzi, centerX, showPinyin ? m.y + 54 : m.y + 47);
+
+                ctx.fillStyle = '#334155';
+                ctx.font = "600 12px 'Be Vietnam Pro', sans-serif";
+                ctx.textAlign = "center";
+                const shortMeaning = m.word.meaning.length > 20 ? m.word.meaning.slice(0, 19) + "…" : m.word.meaning;
+                ctx.fillText(shortMeaning, centerX, m.y + 76);
+            }
+
+            // Tia laser
+            for (let i = gameState.lasers.length - 1; i >= 0; i--) {
+                const l = gameState.lasers[i];
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(l.startX, l.startY);
+                ctx.lineTo(l.endX, l.endY);
+                ctx.strokeStyle = `rgba(253, 224, 71, ${l.life})`;
+                ctx.lineWidth = 6 * l.life;
+                ctx.lineCap = "round";
+                ctx.stroke();
+                ctx.restore();
+                l.life -= 0.08;
+                if (l.life <= 0) gameState.lasers.splice(i, 1);
+            }
+
+            // Hạt nổ sao
+            for (let i = gameState.particles.length - 1; i >= 0; i--) {
+                const p = gameState.particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.035;
+                if (p.life <= 0) {
+                    gameState.particles.splice(i, 1);
+                    continue;
+                }
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius * p.life, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+
+            gameState.animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        function roundRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+
+        /* =========================================================================
+           6. XỬ LÝ GÕ TỪ BẮN LASER (HỖ TRỢ PINYIN KHÔNG DẤU, CÓ DẤU & HÁN TỰ)
+           ========================================================================= */
+        function checkAndDestroyMeteor(rawInput, isManualEnter = false) {
+            if (!gameState.isRunning || gameState.isPaused) return false;
+            const cleaned = stripPinyinTones(rawInput);
+            const rawTrim = rawInput.trim();
+            if (!cleaned && !rawTrim) return false;
+
+            const mode = document.getElementById('gameModeSelect').value;
+            let targetIndex = -1;
+            let lowestY = -Infinity;
+
+            gameState.meteors.forEach((m, idx) => {
+                const matchPinyin = cleaned && m.word.plain === cleaned;
+                const matchHanzi = rawTrim && m.word.hanzi === rawTrim;
+
+                let isMatch = false;
+                if (mode === 'pinyin') isMatch = matchPinyin;
+                else if (mode === 'hanzi') isMatch = matchHanzi;
+                else isMatch = matchPinyin || matchHanzi;
+
+                if (isMatch && m.y > lowestY) {
+                    lowestY = m.y;
+                    targetIndex = idx;
+                }
+            });
+
+            if (targetIndex !== -1) {
+                const target = gameState.meteors[targetIndex];
+                gameState.meteors.splice(targetIndex, 1);
+
+                gameState.combo += 1;
+                if (gameState.combo > gameState.maxCombo) gameState.maxCombo = gameState.combo;
+                gameState.destroyedCount += 1;
+                gameState.score += 10 + Math.min(gameState.combo * 2, 30);
+
+                const newWave = Math.floor(gameState.destroyedCount / 6) + 1;
+                if (newWave > gameState.wave) {
+                    gameState.wave = newWave;
+                    gameState.spawnInterval = Math.max(1200, 2500 - (gameState.wave - 1) * 200);
+                    showToast(`🚀 Sóng ${gameState.wave}! Tốc độ tăng lên!`, "warning");
+                }
+
+                const cx = target.x + target.width / 2;
+                const cy = target.y + target.height / 2;
+                createLaserBeam(cx, cy, target.theme.border);
+                createExplosionParticles(cx, cy, target.theme.border);
+                playSoundEffect('shoot');
+                speakChinese(target.word.hanzi);
+
+                updateHUD();
+                document.getElementById('gameInput').value = "";
+                return true;
+            } else if (isManualEnter) {
+                gameState.combo = 0;
+                updateHUD();
+                const inputEl = document.getElementById('gameInput');
+                inputEl.classList.add('border-rose-500', 'bg-rose-50');
+                setTimeout(() => inputEl.classList.remove('border-rose-500', 'bg-rose-50'), 280);
+            }
+            return false;
+        }
+
+        function fireLaserManual() {
+            const input = document.getElementById('gameInput');
+            checkAndDestroyMeteor(input.value, true);
+            input.focus();
+        }
+
+        document.getElementById('gameInput').addEventListener('input', e => checkAndDestroyMeteor(e.target.value, false));
+        document.getElementById('gameInput').addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                checkAndDestroyMeteor(e.target.value, true);
+            }
+        });
+
+        /* =========================================================================
+           7. KHỞI TẠO KHI TRANG TẢI XONG
+           ========================================================================= */
+        window.addEventListener('resize', resizeCanvas);
+
+        window.onload = function () {
+            buildVocabularyDatabase();
+            renderVocabList();
+            renderGrammarList();
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
